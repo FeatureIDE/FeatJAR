@@ -117,7 +117,9 @@ public interface IExpression extends ITree<IExpression> {
 
     @Override
     default Predicate<IExpression> getChildValidator() {
-        return expression -> getChildrenType() == null || getChildrenType().isAssignableFrom(expression.getType());
+        return expression -> {
+            return getChildrenType() == null || getChildrenType().isAssignableFrom(expression.getType());
+        };
     }
 
     /**
