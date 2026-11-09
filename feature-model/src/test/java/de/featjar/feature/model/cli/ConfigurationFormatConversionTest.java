@@ -36,50 +36,59 @@ public class ConfigurationFormatConversionTest {
 
     @Test
     void convertToSimpleBinary() throws IOException {
-        writeAndCompare("solutions_dimacs.dimacs", "solutions_simple_binary.bin", "SimpleBinary");
-        writeAndCompare("solutions_grouped_binary.bin", "solutions_simple_binary.bin", "SimpleBinary");
-        writeAndCompare("solutions_grouped_csv.csv", "solutions_simple_binary.bin", "SimpleBinary");
-        writeAndCompare("solutions_groups_grouped_csv.csv", "solutions_simple_binary.bin", "SimpleBinary");
-        writeAndCompare("solutions_simple_binary.bin", "solutions_simple_binary.bin", "SimpleBinary");
-        writeAndCompare("solutions_simple_csv.csv", "solutions_simple_binary.bin", "SimpleBinary");
+        writeAndCompare("solutions_dimacs.dimacs", "solutions_simple_binary_clauses.bin", "SimpleBinary");
+        writeAndCompare("solutions_grouped_binary_clauses.bin", "solutions_simple_binary_clauses.bin", "SimpleBinary");
+        writeAndCompare(
+                "solutions_grouped_binary_solutions.bin", "solutions_simple_binary_solutions.bin", "SimpleBinary");
+        writeAndCompare("solutions_grouped_csv.csv", "solutions_simple_binary_solutions.bin", "SimpleBinary");
+        writeAndCompare("solutions_groups_grouped_csv.csv", "solutions_simple_binary_solutions.bin", "SimpleBinary");
+        writeAndCompare("solutions_simple_binary_clauses.bin", "solutions_simple_binary_clauses.bin", "SimpleBinary");
+        writeAndCompare(
+                "solutions_simple_binary_solutions.bin", "solutions_simple_binary_solutions.bin", "SimpleBinary");
+        writeAndCompare("solutions_simple_csv.csv", "solutions_simple_binary_solutions.bin", "SimpleBinary");
     }
 
     @Test
     void convertToGroupedBinary() throws IOException {
-        writeAndCompare("solutions_dimacs.dimacs", "solutions_grouped_binary.bin", "GroupedBinary");
-        writeAndCompare("solutions_grouped_binary.bin", "solutions_grouped_binary.bin", "GroupedBinary");
-        writeAndCompare("solutions_grouped_csv.csv", "solutions_grouped_binary.bin", "GroupedBinary");
-        writeAndCompare("solutions_simple_binary.bin", "solutions_grouped_binary.bin", "GroupedBinary");
-        writeAndCompare("solutions_simple_csv.csv", "solutions_grouped_binary.bin", "GroupedBinary");
+        writeAndCompare("solutions_dimacs.dimacs", "solutions_grouped_binary_clauses.bin", "GroupedBinary");
+        writeAndCompare(
+                "solutions_grouped_binary_clauses.bin", "solutions_grouped_binary_clauses.bin", "GroupedBinary");
+        writeAndCompare(
+                "solutions_grouped_binary_solutions.bin", "solutions_grouped_binary_solutions.bin", "GroupedBinary");
+        writeAndCompare("solutions_grouped_csv.csv", "solutions_grouped_binary_solutions.bin", "GroupedBinary");
+        writeAndCompare("solutions_simple_binary_clauses.bin", "solutions_grouped_binary_clauses.bin", "GroupedBinary");
+        writeAndCompare(
+                "solutions_simple_binary_solutions.bin", "solutions_grouped_binary_solutions.bin", "GroupedBinary");
+        writeAndCompare("solutions_simple_csv.csv", "solutions_grouped_binary_solutions.bin", "GroupedBinary");
     }
 
     @Test
     void convertToSimpleCSV() throws IOException {
         writeAndCompare("solutions_dimacs.dimacs", "solutions_simple_csv.csv", "SimpleCSV");
-        writeAndCompare("solutions_grouped_binary.bin", "solutions_simple_csv.csv", "SimpleCSV");
+        writeAndCompare("solutions_grouped_binary_solutions.bin", "solutions_simple_csv.csv", "SimpleCSV");
         writeAndCompare("solutions_grouped_csv.csv", "solutions_simple_csv.csv", "SimpleCSV");
         writeAndCompare("solutions_groups_grouped_csv.csv", "solutions_simple_csv.csv", "SimpleCSV");
-        writeAndCompare("solutions_simple_binary.bin", "solutions_simple_csv.csv", "SimpleCSV");
+        writeAndCompare("solutions_simple_binary_solutions.bin", "solutions_simple_csv.csv", "SimpleCSV");
         writeAndCompare("solutions_simple_csv.csv", "solutions_simple_csv.csv", "SimpleCSV");
     }
 
     @Test
     void convertToGroupedCSV() throws IOException {
         writeAndCompare("solutions_dimacs.dimacs", "solutions_grouped_csv.csv", "GroupedCSV");
-        writeAndCompare("solutions_grouped_binary.bin", "solutions_grouped_csv.csv", "GroupedCSV");
+        writeAndCompare("solutions_grouped_binary_solutions.bin", "solutions_grouped_csv.csv", "GroupedCSV");
         writeAndCompare("solutions_grouped_csv.csv", "solutions_grouped_csv.csv", "GroupedCSV");
         writeAndCompare("solutions_groups_grouped_csv.csv", "solutions_groups_grouped_csv.csv", "GroupedCSV");
-        writeAndCompare("solutions_simple_binary.bin", "solutions_grouped_csv.csv", "GroupedCSV");
+        writeAndCompare("solutions_simple_binary_solutions.bin", "solutions_grouped_csv.csv", "GroupedCSV");
         writeAndCompare("solutions_simple_csv.csv", "solutions_grouped_csv.csv", "GroupedCSV");
     }
 
     @Test
     void convertToDIMACS() throws IOException {
         writeAndCompare("solutions_dimacs.dimacs", "solutions_dimacs.dimacs", "DIMACS");
-        writeAndCompare("solutions_grouped_binary.bin", "solutions_dimacs.dimacs", "DIMACS");
+        writeAndCompare("solutions_grouped_binary_clauses.bin", "solutions_dimacs.dimacs", "DIMACS");
         writeAndCompare("solutions_grouped_csv.csv", "solutions_dimacs.dimacs", "DIMACS");
         writeAndCompare("solutions_groups_grouped_csv.csv", "solutions_groups_dimacs.dimacs", "DIMACS");
-        writeAndCompare("solutions_simple_binary.bin", "solutions_dimacs.dimacs", "DIMACS");
+        writeAndCompare("solutions_simple_binary_clauses.bin", "solutions_dimacs.dimacs", "DIMACS");
         writeAndCompare("solutions_simple_csv.csv", "solutions_dimacs.dimacs", "DIMACS");
     }
 
@@ -97,6 +106,8 @@ public class ConfigurationFormatConversionTest {
         Assertions.assertEquals(0, exitCode);
         byte[] expected = Files.readAllBytes(Path.of("src/test/resources/de/featjar/feature/configuration/" + output));
         byte[] actual = Files.readAllBytes(tempFile);
-        Assertions.assertTrue(Objects.deepEquals(expected, actual));
+        Assertions.assertTrue(
+                Objects.deepEquals(expected, actual),
+                () -> "Expected:\n" + new String(expected) + "\n==========\nActual:\n" + new String(actual));
     }
 }
