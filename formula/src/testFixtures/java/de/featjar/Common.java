@@ -38,7 +38,9 @@ public class Common {
 
     public static <T> void compare(T expected, T actual, Function<T, String> toString) {
         Assertions.assertEquals(
-                expected, actual, () -> toString.apply(expected) + "\n==========\n" + toString.apply(actual));
+                expected,
+                actual,
+                () -> "Expected:\n" + toString.apply(expected) + "\n==========\nActual:\n" + toString.apply(actual));
     }
 
     public static <T> T load(String modelPath, IFormatSupplier<T> formatSupplier) {
