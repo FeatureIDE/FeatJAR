@@ -62,8 +62,8 @@ public class ProgressTracker implements Iterator<int[]> {
                 statusMessage.append(String.format("%d/%d ", indices[i] + 1, sizes[i]));
             }
         }
-        statusMessage.append(
-                String.format("%5.1f", ((Math.floor(((double) (totalIndex + 1) / totalSize) * 1000)) / 10.0)));
+        statusMessage.append(String.format(
+                "%5.1f", ((Math.floor(((double) (totalIndex + 1) / totalSize) * 1000)) / 10.0)));
         statusMessage.append('%');
         return statusMessage.toString();
     }

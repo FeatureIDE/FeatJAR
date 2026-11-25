@@ -264,8 +264,9 @@ public class FeatureTree extends ARootedTree<IFeatureTree> implements IMutableFe
             throw new IllegalArgumentException(String.format("Invalid substitute group id %d!", substituteGroupID));
         }
         childrenGroups.set(groupID, null);
-        getChildren().stream().filter(c -> c.getParentGroupID() == groupID).forEach(c -> c.mutate()
-                .setParentGroupID(substituteGroupID));
+        getChildren().stream()
+                .filter(c -> c.getParentGroupID() == groupID)
+                .forEach(c -> c.mutate().setParentGroupID(substituteGroupID));
     }
 
     public boolean isValidGroupID(int groupID) {

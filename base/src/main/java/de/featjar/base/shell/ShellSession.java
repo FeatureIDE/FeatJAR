@@ -199,14 +199,17 @@ public class ShellSession {
      * Prints everything present in the session.
      */
     public void printAll() {
-        elements.entrySet().forEach(m -> FeatJAR.log()
-                .message(m.getKey() + "   (" + m.getValue().getTypeName() + ")"));
+        elements.entrySet()
+                .forEach(m ->
+                        FeatJAR.log().message(m.getKey() + "   (" + m.getValue().getTypeName() + ")"));
     }
 
     @SuppressWarnings({"unused"})
     public void printSortedByVarNames() {
-        elements.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(m -> FeatJAR.log()
-                .message(m.getKey() + " " + m.getValue().getTypeName()));
+        elements.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(m ->
+                        FeatJAR.log().message(m.getKey() + " " + m.getValue().getTypeName()));
     }
 
     @SuppressWarnings({"unused"})

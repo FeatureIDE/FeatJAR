@@ -96,12 +96,11 @@ public class ComputeFormula extends AComputation<IFormula> {
         createTreeConstraints();
         createCrossTreeConstraints();
 
-        IFormula formula =
-                switch (constraints.size()) {
-                    case 0 -> True.INSTANCE;
-                    case 1 -> constraints.getFirst();
-                    default -> new And(constraints);
-                };
+        IFormula formula = switch (constraints.size()) {
+            case 0 -> True.INSTANCE;
+            case 1 -> constraints.getFirst();
+            default -> new And(constraints);
+        };
 
         return Result.of(new Reference(formula, featureToFormula.getVariables()));
     }

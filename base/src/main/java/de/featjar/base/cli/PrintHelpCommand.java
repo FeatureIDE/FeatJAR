@@ -57,11 +57,13 @@ public class PrintHelpCommand extends ACommand {
             option.getDescription()
                     .ifPresent(
                             description -> sb.append("\t\t").append(description).append("\n"));
-            option.getPossibleArguments().ifPresent(possibleArguments -> sb.append(
-                            "\t\tpossible: " + possibleArguments.stream().collect(Collectors.joining("|")))
-                    .append("\n"));
-            option.getDefaultArgument().ifPresent(defaultValue -> sb.append("\t\tdefault:  " + defaultValue)
-                    .append("\n"));
+            option.getPossibleArguments()
+                    .ifPresent(possibleArguments -> sb.append("\t\tpossible: "
+                                    + possibleArguments.stream().collect(Collectors.joining("|")))
+                            .append("\n"));
+            option.getDefaultArgument()
+                    .ifPresent(defaultValue ->
+                            sb.append("\t\tdefault:  " + defaultValue).append("\n"));
         }
     }
 

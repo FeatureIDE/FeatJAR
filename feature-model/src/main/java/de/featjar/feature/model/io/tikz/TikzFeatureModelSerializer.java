@@ -105,11 +105,12 @@ public class TikzFeatureModelSerializer {
             String featureName = feature.getName().orElse("???");
 
             Map<IAttribute<?>, Object> filteredAttributes = new LinkedHashMap<>();
-            feature.getAttributes().ifPresent(m -> m.entrySet().stream()
-                    .filter(e -> include.test((Attribute<?>) e.getKey()))
-                    .filter(e -> !exclude.test((Attribute<?>) e.getKey()))
-                    .sorted(Comparator.comparing(e -> e.getKey().getName()))
-                    .forEach(e -> filteredAttributes.put(e.getKey(), e.getValue())));
+            feature.getAttributes()
+                    .ifPresent(m -> m.entrySet().stream()
+                            .filter(e -> include.test((Attribute<?>) e.getKey()))
+                            .filter(e -> !exclude.test((Attribute<?>) e.getKey()))
+                            .sorted(Comparator.comparing(e -> e.getKey().getName()))
+                            .forEach(e -> filteredAttributes.put(e.getKey(), e.getValue())));
             if (filteredAttributes.isEmpty()) {
                 stringBuilder.append(featureName);
             } else {

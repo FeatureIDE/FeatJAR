@@ -115,15 +115,13 @@ public class FeatureModelGuiCommand extends ACommand {
 
     private void openBrowser() {
         FeatJAR.log().message("URL: " + CLIENT_HTML_PATH.toAbsolutePath().toUri());
-        String openCommand =
-                switch (HostEnvironment.OPERATING_SYSTEM) {
-                    case OperatingSystem.LINUX -> "xdg-open";
-                    case OperatingSystem.MAC_OS -> "open";
-                    case OperatingSystem.WINDOWS -> "start";
-                    case OperatingSystem.UNKNOWN -> null;
-                    default ->
-                        throw new IllegalArgumentException("Unexpected value: " + HostEnvironment.OPERATING_SYSTEM);
-                };
+        String openCommand = switch (HostEnvironment.OPERATING_SYSTEM) {
+            case OperatingSystem.LINUX -> "xdg-open";
+            case OperatingSystem.MAC_OS -> "open";
+            case OperatingSystem.WINDOWS -> "start";
+            case OperatingSystem.UNKNOWN -> null;
+            default -> throw new IllegalArgumentException("Unexpected value: " + HostEnvironment.OPERATING_SYSTEM);
+        };
         if (openCommand != null) {
             try {
                 new ProcessBuilder(Arrays.asList(

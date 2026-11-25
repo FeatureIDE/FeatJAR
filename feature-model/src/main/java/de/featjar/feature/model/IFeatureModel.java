@@ -85,9 +85,10 @@ public interface IFeatureModel extends IFeatureModelElement, IHasCommonAttribute
     }
 
     default Stream<? extends IFeatureTree> getFeatureTreeNodeStream(String name) {
-        return getPseudoRoot().preOrderStream().skip(1).filter(f -> f.getFeature()
-                .getName()
-                .valueEquals(name));
+        return getPseudoRoot()
+                .preOrderStream()
+                .skip(1)
+                .filter(f -> f.getFeature().getName().valueEquals(name));
     }
 
     boolean hasFeature(IIdentifier identifier);

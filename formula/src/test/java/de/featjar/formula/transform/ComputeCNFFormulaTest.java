@@ -102,8 +102,8 @@ class ComputeCNFFormulaTest extends Common {
 
     @Test
     void tseitin() {
-        IFormula formula = not(
-                or(and(literal("C"), biImplies(or(literal("D"), literal("E")), literal("C"))), and(or(literal("E")))));
+        IFormula formula = not(or(
+                and(literal("C"), biImplies(or(literal("D"), literal("E")), literal("C"))), and(or(literal("E")))));
         IFormula distributiveCNF = async(formula)
                 .map(ComputeNNFFormula::new)
                 .map(ComputeCNFFormula::new)

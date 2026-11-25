@@ -75,8 +75,9 @@ public class ACreateGroupNodeHandler extends EMFCreateOperationHandler<CreateNod
     }
 
     protected Optional<Feature> getRoot() {
-        return modelState.getSemanticModel(FeatureModel.class).flatMap(model -> model.getRoots().stream()
-                .findFirst());
+        return modelState
+                .getSemanticModel(FeatureModel.class)
+                .flatMap(model -> model.getRoots().stream().findFirst());
     }
 
     @Override
