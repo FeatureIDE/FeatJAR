@@ -20,7 +20,6 @@
  */
 package de.featjar.base.extension;
 
-import de.featjar.base.FeatJAR;
 import de.featjar.base.data.Result;
 import java.util.List;
 
@@ -35,14 +34,7 @@ import java.util.List;
  * @author Sebastian Krieter
  * @author Elias Kuiter
  */
-public interface IExtensionPoint<T extends IExtension> {
-
-    /**
-     * {@return a unique identifier for this extension point}
-     */
-    default String getIdentifier() {
-        return getClass().getCanonicalName();
-    }
+public interface IExtensionPoint<T extends IExtension> extends ILoadable {
 
     /**
      * Installs a new extension at this extension point.
@@ -64,15 +56,6 @@ public interface IExtensionPoint<T extends IExtension> {
      * Uninstalls all extensions installed at this extension point.
      */
     void uninstallExtensions();
-
-    /**
-     * De-initializes this extension point, called by {@link ExtensionManager}.
-     * Similar to {@link AutoCloseable#close()}, but called explicitly instead of implicitly in a try...with block.
-     */
-    default void close() {
-        FeatJAR.log().debug("uninstalling extension point " + getClass().getName());
-        uninstallExtensions();
-    }
 
     /**
      * {@return all extensions installed at this extension point}

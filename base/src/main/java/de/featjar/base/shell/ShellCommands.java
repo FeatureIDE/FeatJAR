@@ -29,7 +29,7 @@ import de.featjar.base.shell.command.IShellCommand;
  *
  * @author Niclas Kleinert
  */
-public class ShellCommands extends AExtensionPoint<IShellCommand> {
+public final class ShellCommands extends AExtensionPoint<IShellCommand> {
 
     public static ShellCommands getInstance() {
         return FeatJAR.extensionPoint(ShellCommands.class);

@@ -22,7 +22,6 @@ package de.featjar.base.cli;
 
 import de.featjar.base.extension.IExtension;
 import de.featjar.base.shell.ShellSession;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,13 +38,6 @@ public interface ICommand extends IHasOptions, IExtension {
      */
     default Optional<String> getDescription() {
         return Optional.empty();
-    }
-
-    /**
-     * {@return this command's options}
-     */
-    default List<Option<?>> getOptions() {
-        return new ArrayList<>();
     }
 
     /**

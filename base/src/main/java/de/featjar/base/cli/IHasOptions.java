@@ -20,4 +20,14 @@
  */
 package de.featjar.base.cli;
 
-public interface IHasOptions {}
+import java.util.List;
+
+public interface IHasOptions {
+
+    /**
+     * {@return all options registered for this class}
+     */
+    default List<Option<?>> getOptions() {
+        return Options.getAllOptions(getClass());
+    }
+}

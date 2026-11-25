@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
  * @author Sebastian Krieter
  * @author Elias Kuiter
  */
-public class Commands extends AExtensionPoint<ICommand> {
+public final class Commands extends AExtensionPoint<ICommand> {
 
     /**
      * A magic string that identifies the standard input stream.
@@ -209,6 +209,30 @@ public class Commands extends AExtensionPoint<ICommand> {
         if (commands.isEmpty()) {
             commands = instance.getMatchingExtensions(".*" + Pattern.quote(name) + ".*");
         }
+        return commands;
+    }
+
+    public static <C extends ISubCommand> Result<ICommand> getSubCommandByName(
+            IMultiCommand<C> multiCommand, String name) {
+        List<C> commands = getSubCommandsByName(multiCommand, name);
+
+        if (commands.size() > 1) {
+            return Result.empty(new Problem(
+                    String.format(
+                            "Sub-command name '%s' is ambiguous! It matches the following sub-commands: \n\t%s\n",
+                            name, commands.stream().map(ICommand::getIdentifier).collect(Collectors.joining("\n\t"))),
+                    Severity.ERROR));
+        } else if (commands.isEmpty()) {
+            return Result.empty(new Problem("No sub-command matched the name " + name + "!", Severity.ERROR));
+        } else {
+            return Result.of(commands.get(0));
+        }
+    }
+
+    public static <C extends ISubCommand> List<C> getSubCommandsByName(IMultiCommand<C> multiCommand, String name) {
+        List<C> commands = multiCommand.getSubCommands().stream()
+                .filter(command -> Objects.equals(command.getSubName(), name))
+                .collect(Collectors.toList());
         return commands;
     }
 }

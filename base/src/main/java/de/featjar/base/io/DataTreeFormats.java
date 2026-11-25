@@ -29,7 +29,7 @@ import de.featjar.base.tree.DataTree;
  *
  * @author Sebastian Krieter
  */
-public class DataTreeFormats extends AFormats<DataTree<?>> {
+public final class DataTreeFormats extends AFormats<DataTree<?>> {
 
     public static DataTreeFormats getInstance() {
         return FeatJAR.extensionPoint(DataTreeFormats.class);

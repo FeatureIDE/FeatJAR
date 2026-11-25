@@ -30,7 +30,7 @@ import de.featjar.formula.assignment.BooleanAssignmentList;
  *
  * @author Sebastian Krieter
  */
-public class BooleanAssignmentListFormats extends AFormats<BooleanAssignmentList> {
+public final class BooleanAssignmentListFormats extends AFormats<BooleanAssignmentList> {
 
     public static BooleanAssignmentListFormats getInstance() {
         return FeatJAR.extensionPoint(BooleanAssignmentListFormats.class);

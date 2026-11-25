@@ -28,7 +28,7 @@ import de.featjar.base.extension.AExtensionPoint;
  *
  * @author Elias Kuiter
  */
-public class Binaries extends AExtensionPoint<ABinary> {
+public final class Binaries extends AExtensionPoint<ABinary> {
     public static Binaries getInstance() {
         return FeatJAR.extensionPoint(Binaries.class);
     }

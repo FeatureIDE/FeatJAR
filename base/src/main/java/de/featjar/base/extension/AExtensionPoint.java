@@ -20,6 +20,7 @@
  */
 package de.featjar.base.extension;
 
+import de.featjar.base.FeatJAR;
 import de.featjar.base.data.Result;
 import java.util.List;
 
@@ -38,37 +39,43 @@ public abstract class AExtensionPoint<T extends IExtension> implements IExtensio
     private final ExtensionList<T> extensions = new ExtensionList<>();
 
     @Override
-    public boolean installExtension(T extension) {
+    public final boolean installExtension(T extension) {
         return extensions.addExtension(extension);
     }
 
     @Override
-    public boolean uninstallExtension(T extension) {
+    public final boolean uninstallExtension(T extension) {
         return extensions.removeExtension(extension);
     }
 
     @Override
-    public void uninstallExtensions() {
+    public final void uninstallExtensions() {
         extensions.removeAll();
     }
 
     @Override
-    public List<T> getExtensions() {
+    public final List<T> getExtensions() {
         return extensions.getExtensions();
     }
 
     @Override
-    public Result<T> getExtension(String identifier) {
+    public final Result<T> getExtension(String identifier) {
         return extensions.getExtension(identifier);
     }
 
     @Override
-    public Result<T> getMatchingExtension(String partOfIdentifier) {
+    public final Result<T> getMatchingExtension(String partOfIdentifier) {
         return extensions.getMatchingExtension(partOfIdentifier);
     }
 
     @Override
-    public List<T> getMatchingExtensions(String regex) {
+    public final List<T> getMatchingExtensions(String regex) {
         return extensions.getMatchingExtensions(regex);
+    }
+
+    @Override
+    public void close() {
+        FeatJAR.log().debug("uninstalling extension point " + getClass().getName());
+        uninstallExtensions();
     }
 }

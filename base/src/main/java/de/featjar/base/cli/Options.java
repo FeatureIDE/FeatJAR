@@ -37,8 +37,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * An option for an {@link ICommand}. Parses a string value into an object.
- * Allows to set a default value.
+ * Static class for creating {@link Option options}.
  *
  * @param <T> the type of the option's value
  * @author Elias Kuiter

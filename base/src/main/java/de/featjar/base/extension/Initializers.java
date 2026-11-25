@@ -27,7 +27,7 @@ import de.featjar.base.FeatJAR;
  *
  * @author Elias Kuiter
  */
-public class Initializers extends AExtensionPoint<IInitializer> {
+public final class Initializers extends AExtensionPoint<IInitializer> {
     public static Initializers getInstance() {
         return FeatJAR.extensionPoint(Initializers.class);
     }

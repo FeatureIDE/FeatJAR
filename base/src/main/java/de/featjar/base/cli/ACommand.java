@@ -33,7 +33,6 @@ import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -72,13 +71,6 @@ public abstract class ACommand implements ICommand {
      */
     public static final Option<Boolean> INTPUT_COMPRESSION_OPTION =
             Options.newFlag("zip-input").setDescription("Reads input as zip file.");
-
-    /**
-     * {@return all options registered for the calling class}
-     */
-    public final List<Option<?>> getOptions() {
-        return Options.getAllOptions(getClass());
-    }
 
     protected final <T> Result<T> readFromInput(OptionParser optionParser, IFormatSupplier<T> formatSupplier) {
         return IO.load(

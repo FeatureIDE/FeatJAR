@@ -115,6 +115,10 @@ public class OptionParser {
         LinkedList<String> arguments = new LinkedList<>(originalCommandLineArguments);
 
         try {
+            if (arguments.isEmpty()) {
+                addProblem(problemList, Severity.ERROR, "No arguments provided");
+                return problemList;
+            }
             parseBareCommand(arguments, problemList);
             if (Problem.containsError(problemList)) {
                 return problemList;
@@ -149,14 +153,33 @@ public class OptionParser {
     }
 
     private void parseBareCommand(List<String> arguments, List<Problem> problemList) {
-        if (!arguments.isEmpty() && !arguments.get(0).startsWith("--")) {
-            Result<ICommand> command = Commands.getCommandByName(arguments.get(0));
-            if (command.isPresent()) {
-                properties.put(FeatJAROptions.COMMAND_OPTION.getName(), command.get());
-            } else {
-                problemList.addAll(command.getProblems());
-            }
-            arguments.remove(0);
+        if (arguments.get(0).startsWith("--")) {
+            return;
+        }
+        String argument = arguments.remove(0);
+        Result<ICommand> command = Commands.getCommandByName(argument);
+        if (command.isPresent()) {
+            properties.put(FeatJAROptions.COMMAND_OPTION.getName(), command.get());
+        } else {
+            problemList.addAll(command.getProblems());
+            return;
+        }
+
+        if (!(command.get() instanceof IMultiCommand<?> multiCommand) || arguments.isEmpty()) {
+            return;
+        }
+
+        if (arguments.get(0).startsWith("--")) {
+            addProblem(problemList, Severity.WARNING, "No sub-command provided");
+            return;
+        }
+
+        argument = arguments.remove(0);
+        Result<?> subcommand = Commands.getSubCommandByName(multiCommand, argument);
+        if (subcommand.isPresent()) {
+            properties.put(FeatJAROptions.COMMAND_OPTION.getName(), subcommand.get());
+        } else {
+            problemList.addAll(subcommand.getProblems());
         }
     }
 
@@ -496,6 +519,17 @@ public class OptionParser {
             sb.appendLine(String.format("Options of command %s:", command.getIdentifier()));
             sb.addIndent();
             printOptions(sb, options);
+            sb.removeIndent();
+        }
+        if (command instanceof IMultiCommand<?> multiCommand) {
+            sb.appendLine();
+            sb.append("Available sub-commands:");
+            sb.appendLine();
+            sb.addIndent();
+            multiCommand.getSubCommands().stream().map(ISubCommand::getSubName).forEach(name -> {
+                sb.append(name);
+                sb.appendLine();
+            });
             sb.removeIndent();
         }
     }

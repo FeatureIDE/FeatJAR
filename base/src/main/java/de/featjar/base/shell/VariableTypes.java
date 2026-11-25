@@ -29,7 +29,7 @@ import de.featjar.base.shell.type.IVariableType;
  *
  * @author Sebastian Krieter
  */
-public class VariableTypes extends AExtensionPoint<IVariableType<?>> {
+public final class VariableTypes extends AExtensionPoint<IVariableType<?>> {
 
     public static VariableTypes getInstance() {
         return FeatJAR.extensionPoint(VariableTypes.class);

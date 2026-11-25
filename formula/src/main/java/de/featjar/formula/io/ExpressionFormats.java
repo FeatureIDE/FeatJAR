@@ -29,7 +29,7 @@ import de.featjar.formula.structure.IExpression;
  *
  * @author Sebastian Krieter
  */
-public class ExpressionFormats extends AFormats<IExpression> {
+public final class ExpressionFormats extends AFormats<IExpression> {
 
     public static ExpressionFormats getInstance() {
         return FeatJAR.extensionPoint(ExpressionFormats.class);

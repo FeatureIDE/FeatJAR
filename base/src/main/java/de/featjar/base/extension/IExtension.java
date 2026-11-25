@@ -29,18 +29,8 @@ package de.featjar.base.extension;
  * @author Sebastian Krieter
  * @author Elias Kuiter
  */
-public interface IExtension {
+public interface IExtension extends ILoadable {
 
-    /**
-     * {@return a unique identifier for this extension}
-     */
-    default String getIdentifier() {
-        return getClass().getCanonicalName();
-    }
-
-    /**
-     * De-initializes this extension, called by {@link ExtensionManager}.
-     * Similar to {@link AutoCloseable#close()}, but called explicitly instead of implicitly in a try...with block.
-     */
+    @Override
     default void close() {}
 }

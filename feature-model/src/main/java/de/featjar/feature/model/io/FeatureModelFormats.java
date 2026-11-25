@@ -29,7 +29,7 @@ import de.featjar.feature.model.IFeatureModel;
  *
  * @author Sebastian Krieter
  */
-public class FeatureModelFormats extends AFormats<IFeatureModel> {
+public final class FeatureModelFormats extends AFormats<IFeatureModel> {
 
     public static FeatureModelFormats getInstance() {
         return FeatJAR.extensionPoint(FeatureModelFormats.class);

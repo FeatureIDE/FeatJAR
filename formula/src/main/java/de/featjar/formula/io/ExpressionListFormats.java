@@ -30,7 +30,7 @@ import java.util.List;
  *
  * @author Sebastian Krieter
  */
-public class ExpressionListFormats extends AFormats<List<IExpression>> {
+public final class ExpressionListFormats extends AFormats<List<IExpression>> {
 
     public static ExpressionListFormats getInstance() {
         return FeatJAR.extensionPoint(ExpressionListFormats.class);
