@@ -39,4 +39,12 @@
 		<extension id="de.featjar.formula.cli.ConvertFormulaFormatCommand" />
 		<extension id="de.featjar.formula.cli.PrintCommand" />
 	</point>
+		<point id="de.featjar.composition.cli.PreprocessorCommand">
+		<extension id="de.featjar.composition.cli.PreprocessorCheckCommand" />
+		<extension id="de.featjar.composition.cli.PreprocessorPrintAnnotationsCommand" />
+		<extension id="de.featjar.composition.cli.PreprocessorPrintPresenceConditionsCommand" />
+		<extension id="de.featjar.composition.cli.PreprocessorPrintVariablesCommand" />
+		<extension id="de.featjar.composition.cli.PreprocessorProcessCommand" />
+		<extension id="de.featjar.composition.cli.PreprocessorRenameCommand" />
+	</point>
 </extensions>
