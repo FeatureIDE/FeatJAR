@@ -14,3 +14,10 @@ tasks.register('format') {
     group = 'ForAll'
     finalizedBy spotlessApply, licenseFormatMain, licenseFormatTest
 }
+
+tasks.named('wrapper') {
+    group = 'ForAll'
+    gradle.includedBuilds.stream()
+    .filter(build -> build.projectDir.toPath().resolve('build.gradle').toFile().text.contains('id \'de.featjar.'))
+    .forEach(build -> dependsOn build.task(":wrapper"))
+}
