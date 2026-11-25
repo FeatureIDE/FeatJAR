@@ -660,8 +660,6 @@ public class PreprocessorStream extends CustomStream<de.featjar.composition.Prep
      * <br/>
      * <b>Note</b>: The return stream is <b>not</b> state less.
      * It is not suitable for parallel consumption.
-     *
-     * @param processType how to handle undetermined conditions
      */
     public PreprocessorStream simplify() {
         return process(new Assignment(), UndeterminedMode.SIMPLIIFY);

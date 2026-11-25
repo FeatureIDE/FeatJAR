@@ -31,6 +31,12 @@ import java.util.regex.Pattern;
  * and the symbols used within conditions.
  * All strings are matched literally, including whitespace within them.
  * Presets for common preprocessors are available as {@link #CPP}, {@link #ANTENNA}, and {@link #MUNGE}.
+ *
+ * @author Sebastian Krieter
+ * @author Mohammed Al-Saih
+ * @author Mirza Adnan Baig
+ * @author Malek Lahyami
+ * @author Ines Zenkri
  */
 public class Style {
 
