@@ -29,7 +29,6 @@ import de.featjar.formula.assignment.ValueAssignment;
 import de.featjar.formula.io.textual.ValueAssignmentFormat;
 import de.featjar.formula.structure.IFormula;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class SolutionCommand extends AJavasmtAnalysisCommand<ValueAssignment> {
 
@@ -42,7 +41,7 @@ public class SolutionCommand extends AJavasmtAnalysisCommand<ValueAssignment> {
     public IComputation<ValueAssignment> newAnalysis(
             OptionParser optionParser, IComputation<? extends IFormula> formula) {
         return formula.map(ComputeJavaSMTFormula::new)
-                .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION))
                 .map(ComputeSolution::new);
     }
 

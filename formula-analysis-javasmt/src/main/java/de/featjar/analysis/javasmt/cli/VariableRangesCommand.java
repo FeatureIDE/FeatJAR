@@ -23,6 +23,7 @@ package de.featjar.analysis.javasmt.cli;
 import de.featjar.analysis.javasmt.computation.ComputeJavaSMTFormula;
 import de.featjar.analysis.javasmt.computation.ComputeMaximalVariableRange;
 import de.featjar.analysis.javasmt.computation.ComputeMinimalVariableRange;
+import de.featjar.analysis.javasmt.solver.JavaSMTFormula;
 import de.featjar.base.cli.Option;
 import de.featjar.base.cli.OptionParser;
 import de.featjar.base.cli.Options;
@@ -31,7 +32,6 @@ import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.term.value.Variable;
 import java.util.Map;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class VariableRangesCommand extends AJavasmtAnalysisCommand<Map<Variable, Object>> {
 
@@ -46,16 +46,11 @@ public class VariableRangesCommand extends AJavasmtAnalysisCommand<Map<Variable,
     @Override
     public IComputation<Map<Variable, Object>> newAnalysis(
             OptionParser optionParser, IComputation<? extends IFormula> formula) {
-        Boolean min = optionParser.get(MIN);
-        if (min) {
-            return formula.map(ComputeJavaSMTFormula::new)
-                    .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
-                    .map(ComputeMinimalVariableRange::new);
-        } else {
-            return formula.map(ComputeJavaSMTFormula::new)
-                    .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
-                    .map(ComputeMaximalVariableRange::new);
-        }
+        IComputation<JavaSMTFormula> smtFormula = formula.map(ComputeJavaSMTFormula::new)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION));
+        return optionParser.get(MIN)
+                ? smtFormula.map(ComputeMinimalVariableRange::new)
+                : smtFormula.map(ComputeMaximalVariableRange::new);
     }
 
     @Override

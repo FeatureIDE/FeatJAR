@@ -28,7 +28,6 @@ import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.term.value.Variable;
 import java.util.Map;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class CoreCommand extends AJavasmtAnalysisCommand<Map<Variable, Object>> {
 
@@ -42,7 +41,7 @@ public class CoreCommand extends AJavasmtAnalysisCommand<Map<Variable, Object>> 
     public IComputation<Map<Variable, Object>> newAnalysis(
             OptionParser optionParser, IComputation<? extends IFormula> formula) {
         return formula.map(ComputeJavaSMTFormula::new)
-                .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION))
                 .map(ComputeCore::new);
     }
 

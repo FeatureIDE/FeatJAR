@@ -30,6 +30,7 @@ import de.featjar.formula.computation.ComputeCNFFormula;
 import de.featjar.formula.computation.ComputeNNFFormula;
 import de.featjar.formula.io.FormulaFormats;
 import de.featjar.formula.structure.IFormula;
+import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public abstract class AJavasmtAnalysisCommand<T> extends AAnalysisCommand<T> {
 
@@ -39,6 +40,13 @@ public abstract class AJavasmtAnalysisCommand<T> extends AAnalysisCommand<T> {
     public static final Option<Long> RANDOM_SEED_OPTION = Options.newOption("seed", Options.LongParser) //
             .setDescription("Seed for the pseudo random generator") //
             .setDefaultArgument("1");
+
+    /**
+     * Option for setting the internal SMT solver for javasmt.
+     */
+    public static final Option<Solvers> SMT_SOLVER_OPTION = Options.newEnumOption("smt-solver", Solvers.class) //
+            .setDescription("Internal SMT sovler") //
+            .setDefaultArgument("Z3");
 
     protected IFormula inputFormula;
 

@@ -28,7 +28,6 @@ import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.term.value.Variable;
 import java.util.List;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class AtomicSetCommand extends AJavasmtAnalysisCommand<List<List<Variable>>> {
 
@@ -41,7 +40,7 @@ public class AtomicSetCommand extends AJavasmtAnalysisCommand<List<List<Variable
     public IComputation<List<List<Variable>>> newAnalysis(
             OptionParser optionParser, IComputation<? extends IFormula> formula) {
         return formula.map(ComputeJavaSMTFormula::new)
-                .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION))
                 .map(ComputeAtomicSet::new);
     }
 

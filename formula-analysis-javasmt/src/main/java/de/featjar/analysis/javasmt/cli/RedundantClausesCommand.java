@@ -23,6 +23,7 @@ package de.featjar.analysis.javasmt.cli;
 import de.featjar.analysis.javasmt.computation.ComputeJavaSMTFormula;
 import de.featjar.analysis.javasmt.computation.ComputeRedundantClauses;
 import de.featjar.analysis.javasmt.computation.ComputeRedundantClausesIncrementally;
+import de.featjar.analysis.javasmt.solver.JavaSMTFormula;
 import de.featjar.base.cli.Option;
 import de.featjar.base.cli.OptionParser;
 import de.featjar.base.cli.Options;
@@ -33,7 +34,6 @@ import de.featjar.formula.structure.IExpression;
 import de.featjar.formula.structure.IFormula;
 import java.util.List;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class RedundantClausesCommand extends AJavasmtAnalysisCommand<List<IExpression>> {
 
@@ -49,16 +49,11 @@ public class RedundantClausesCommand extends AJavasmtAnalysisCommand<List<IExpre
     @Override
     public IComputation<List<IExpression>> newAnalysis(
             OptionParser optionParser, IComputation<? extends IFormula> formula) {
-        Boolean remove = optionParser.get(REMOVE);
-        if (remove) {
-            return formula.map(ComputeJavaSMTFormula::new)
-                    .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
-                    .map(ComputeRedundantClauses::new);
-        } else {
-            return formula.map(ComputeJavaSMTFormula::new)
-                    .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
-                    .map(ComputeRedundantClausesIncrementally::new);
-        }
+        IComputation<JavaSMTFormula> smtFormula = formula.map(ComputeJavaSMTFormula::new)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION));
+        return optionParser.get(REMOVE)
+                ? smtFormula.map(ComputeRedundantClauses::new)
+                : smtFormula.map(ComputeRedundantClausesIncrementally::new);
     }
 
     @Override

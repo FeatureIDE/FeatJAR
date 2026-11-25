@@ -27,7 +27,6 @@ import de.featjar.base.computation.IComputation;
 import de.featjar.formula.structure.IFormula;
 import java.math.BigInteger;
 import java.util.Optional;
-import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 public class CountCommand extends AJavasmtAnalysisCommand<BigInteger> {
 
@@ -39,7 +38,7 @@ public class CountCommand extends AJavasmtAnalysisCommand<BigInteger> {
     @Override
     public IComputation<BigInteger> newAnalysis(OptionParser optionParser, IComputation<? extends IFormula> formula) {
         return formula.map(ComputeJavaSMTFormula::new)
-                .set(ComputeJavaSMTFormula.SOLVER, Solvers.Z3)
+                .set(ComputeJavaSMTFormula.SOLVER, optionParser.get(SMT_SOLVER_OPTION))
                 .map(ComputeSolutionCount::new);
     }
 
