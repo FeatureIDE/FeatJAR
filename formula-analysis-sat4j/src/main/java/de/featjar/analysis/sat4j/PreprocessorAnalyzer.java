@@ -28,6 +28,7 @@ import de.featjar.formula.computation.ComputeCNFFormula;
 import de.featjar.formula.computation.ComputeNNFFormula;
 import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.connective.And;
+import de.featjar.formula.structure.connective.Reference;
 
 /**
  * Implements {@link APreprocessorAnalyzer} using Sat4J.
@@ -37,7 +38,9 @@ import de.featjar.formula.structure.connective.And;
 public class PreprocessorAnalyzer extends APreprocessorAnalyzer {
 
     protected boolean isSatisfiable(IFormula featureModel, IFormula presenceCondition) {
-        return Computations.of((IFormula) new And(featureModel, presenceCondition))
+        IFormula fmFormula =
+                (featureModel instanceof Reference) ? ((Reference) featureModel).getExpression() : featureModel;
+        return Computations.of(new And(fmFormula, presenceCondition))
                 .map(ComputeNNFFormula::new)
                 .map(ComputeCNFFormula::new)
                 .map(ComputeBooleanClauseList::new)

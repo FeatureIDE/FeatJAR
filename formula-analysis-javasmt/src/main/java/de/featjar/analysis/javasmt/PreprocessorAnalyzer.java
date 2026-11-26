@@ -27,6 +27,7 @@ import de.featjar.base.computation.Computations;
 import de.featjar.composition.APreprocessorAnalyzer;
 import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.connective.And;
+import de.featjar.formula.structure.connective.Reference;
 import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 
 /**
@@ -37,7 +38,9 @@ import org.sosy_lab.java_smt.SolverContextFactory.Solvers;
 public class PreprocessorAnalyzer extends APreprocessorAnalyzer {
 
     protected boolean isSatisfiable(IFormula featureModel, IFormula presenceCondition) {
-        return Computations.of(new And(featureModel, presenceCondition))
+        IFormula fmFormula =
+                (featureModel instanceof Reference) ? ((Reference) featureModel).getExpression() : featureModel;
+        return Computations.of(new And(fmFormula, presenceCondition))
                 .map(ComputeJavaSMTFormula::new)
                 .set(ComputeJavaSMTFormula.SOLVER, Solvers.SMTINTERPOL)
                 .map(ComputeSatisfiability::new)
