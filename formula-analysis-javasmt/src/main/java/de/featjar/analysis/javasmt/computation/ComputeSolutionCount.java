@@ -42,7 +42,7 @@ public class ComputeSolutionCount extends AJavaSMTAnalysis<BigInteger> {
 
     @Override
     public Result<BigInteger> compute(List<Object> dependencyList, Progress progress) {
-        return getCompatibleSolver(dependencyList, Solvers.MATHSAT5, Solvers.SMTINTERPOL)
+        return getCompatibleSolver(dependencyList, Solvers.MATHSAT5, Solvers.SMTINTERPOL, Solvers.Z3)
                 .mapResult(JavaSMTSolver::countSolutions);
     }
 }
