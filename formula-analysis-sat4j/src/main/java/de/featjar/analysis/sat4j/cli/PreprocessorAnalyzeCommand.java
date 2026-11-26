@@ -32,6 +32,7 @@ import de.featjar.composition.cli.APreprocessorSubCommand;
 import de.featjar.formula.assignment.Assignment;
 import de.featjar.formula.io.FormulaFormats;
 import de.featjar.formula.structure.IFormula;
+import de.featjar.formula.structure.predicate.True;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -52,9 +53,10 @@ public class PreprocessorAnalyzeCommand extends APreprocessorSubCommand {
 
     @Override
     public int runPreprocessor(OptionParser optionParser, PreprocessorStream preprocessor) {
-        IFormula featureModel = IO.load(
-                        optionParser.getResult(FEATURE_MODEL_OPTION).orElseThrow(), FormulaFormats.getInstance())
-                .orElseThrow();
+        IFormula featureModel = optionParser
+                .getResult(FEATURE_MODEL_OPTION)
+                .mapResult(path -> IO.load(path, FormulaFormats.getInstance()))
+                .orElse(True.INSTANCE);
 
         PreprocessorAnalyzer analyzer = new PreprocessorAnalyzer();
         Stream<Line> lineStream = preprocessor;
