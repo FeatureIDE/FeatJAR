@@ -59,7 +59,10 @@ public abstract class APreprocessorAnalyzer {
         // TODO take assignment into account
         return stream.filter(line -> line.isAnnotation).peek(line -> {
             if (!isSatisfiable(
-                    featureModel, new And(line.annotation.getPriorCondition(), new Not(line.annotation.condition)))) {
+                    featureModel,
+                    line.annotation.condition == null
+                            ? line.annotation.getPriorCondition()
+                            : new And(line.annotation.getPriorCondition(), new Not(line.annotation.condition)))) {
                 if (line.problems == null) {
                     line.problems = new LinkedList<>();
                 }
