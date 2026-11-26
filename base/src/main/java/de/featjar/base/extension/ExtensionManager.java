@@ -86,29 +86,39 @@ public class ExtensionManager implements AutoCloseable {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void install() {
         FeatJAR.log().debug("initializing extension manager");
-        final LinkedHashMap<String, ExtensionPointEntry> extensionMap = new LinkedHashMap();
+        final LinkedHashMap<String, ExtensionPointEntry> extensionPointEntryMap = new LinkedHashMap();
         getResources().stream()
-                .filter(ExtensionManager::filterByFileName)
-                .forEach(f -> loadExtensionDefinitionFile(f, extensionMap));
-        List<ExtensionPointEntry> extensionPointEntries = new ArrayList<>(extensionMap.values());
+                .filter(ExtensionManager::filterExtensionFile)
+                .forEach(f -> loadExtensionDefinitionFile(f, extensionPointEntryMap));
+        List<ExtensionPointEntry> extensionPointEntries = new ArrayList<>(extensionPointEntryMap.values());
         Collections.sort(
                 extensionPointEntries,
                 Comparator.comparing(ExtensionPointEntry::priority).reversed());
         final ClassLoader systemClassLoader = ClassLoader.getSystemClassLoader();
+        final LinkedHashMap<String, ILoadable> loadedObjects = Maps.empty();
         for (final ExtensionPointEntry entry : extensionPointEntries) {
             final String extensionPointId = entry.id;
             try {
                 final Class<AExtensionPoint<?>> extensionPointClass =
                         (Class<AExtensionPoint<?>>) systemClassLoader.loadClass(extensionPointId);
                 FeatJAR.log().debug("installing extension point " + extensionPointClass.getName());
-                final AExtensionPoint ep = extensionPointClass.getConstructor().newInstance();
+                if (!loadedObjects.containsKey(extensionPointId)) {
+                    loadedObjects.put(
+                            extensionPointId,
+                            extensionPointClass.getConstructor().newInstance());
+                }
+                final AExtensionPoint ep = (AExtensionPoint) loadedObjects.get(extensionPointId);
                 extensionPoints.put(ep.getIdentifier(), ep);
                 for (final String extensionId : entry.extensions) {
                     try {
                         final Class<IExtension> extensionClass =
                                 (Class<IExtension>) systemClassLoader.loadClass(extensionId);
                         FeatJAR.log().debug("installing extension " + extensionClass.getName());
-                        IExtension e = extensionClass.getConstructor().newInstance();
+                        if (!loadedObjects.containsKey(extensionId)) {
+                            loadedObjects.put(
+                                    extensionId, extensionClass.getConstructor().newInstance());
+                        }
+                        final IExtension e = (IExtension) loadedObjects.get(extensionId);
                         ep.installExtension(e);
                         extensions.put(e.getIdentifier(), e);
                     } catch (final ClassNotFoundException e) {
@@ -147,7 +157,7 @@ public class ExtensionManager implements AutoCloseable {
                 FeatJAR.log().error(e);
             }
         }
-        extensionMap.clear();
+        extensionPointEntries.clear();
     }
 
     /**
@@ -164,7 +174,7 @@ public class ExtensionManager implements AutoCloseable {
      *
      * @param pathName the file name
      */
-    private static boolean filterByFileName(String pathName) {
+    private static boolean filterExtensionFile(String pathName) {
         try {
             if (pathName != null) {
                 Path fileName = Paths.get(pathName).getFileName();
@@ -209,8 +219,9 @@ public class ExtensionManager implements AutoCloseable {
                                 ExtensionPointEntry extensionPoint = extensionMap.computeIfAbsent(
                                         extensionPointId,
                                         k -> new ExtensionPointEntry(extensionPointId, extensionPointPriority));
-                                if (extensionPoint.priority < extensionPointPriority)
+                                if (extensionPoint.priority < extensionPointPriority) {
                                     extensionPoint.priority = extensionPointPriority;
+                                }
                                 final NodeList extensions = pointElement.getChildNodes();
                                 for (int j = 0; j < extensions.getLength(); j++) {
                                     final Node extension = extensions.item(j);

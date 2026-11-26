@@ -12,7 +12,7 @@
 		<extension id="de.featjar.analysis.sat4j.cli.TWiseCoverageCommand" />
 		<extension id="de.featjar.analysis.sat4j.cli.YASACommand" />
 	</point>
-	<point id="de.featjar.composition.cli.PreprocessorCommand">
+	<point id="de.featjar.composition.cli.PreprocessorCommand" priority="15">
 		<extension id="de.featjar.analysis.sat4j.cli.PreprocessorAnalyzeCommand" />
 	</point>
 </extensions>

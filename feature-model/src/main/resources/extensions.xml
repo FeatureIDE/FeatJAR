@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <extensions>
-    <point id="de.featjar.feature.model.io.FeatureModelFormats" priority="10" >
+    <point id="de.featjar.feature.model.io.FeatureModelFormats" priority="50" >
         <extension id="de.featjar.feature.model.io.xml.GraphVizFeatureModelFormat" />
         <extension id="de.featjar.feature.model.io.xml.XMLFeatureModelFormat" />
         <extension id="de.featjar.feature.model.io.dimacs.DimacsFeatureModelFormat" />

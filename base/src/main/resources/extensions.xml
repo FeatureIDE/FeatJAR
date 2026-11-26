@@ -5,11 +5,18 @@
         <extension id="de.featjar.base.computation.Cache" />
     </point>
     <point id="de.featjar.base.env.Binaries" priority="90" />
-    <point id="de.featjar.base.cli.Commands">
+    <point id="de.featjar.base.io.DataTreeFormats" priority="50">
+        <extension id="de.featjar.base.io.csv.DataTreeCSVFormat" />
+        <extension id="de.featjar.base.io.text.DataTreeTextFormat" />
+    </point>
+    <point id="de.featjar.base.shell.VariableTypes" priority="30" >
+        <extension id="de.featjar.base.shell.type.PathType" />
+    </point>
+    <point id="de.featjar.base.cli.Commands" priority="20" >
         <extension id="de.featjar.base.cli.PrintCommandsCommand" />
         <extension id="de.featjar.base.cli.PrintHelpCommand" />
     </point>
-    <point id="de.featjar.base.shell.ShellCommands">
+    <point id="de.featjar.base.shell.ShellCommands" priority="10" >
         <extension id="de.featjar.base.shell.command.ClearShellCommand" />
         <extension id="de.featjar.base.shell.command.DeleteShellCommand" />
         <extension id="de.featjar.base.shell.command.ExitShellCommand" />
@@ -20,12 +27,5 @@
         <extension id="de.featjar.base.shell.command.RunShellCommand" />
         <extension id="de.featjar.base.shell.command.RunDirectlyShellCommand" />
         <extension id="de.featjar.base.shell.command.StoreShellCommand" />
-    </point>
-    <point id="de.featjar.base.shell.VariableTypes">
-        <extension id="de.featjar.base.shell.type.PathType" />
-    </point>
-    <point id="de.featjar.base.io.DataTreeFormats" priority="10">
-        <extension id="de.featjar.base.io.csv.DataTreeCSVFormat" />
-        <extension id="de.featjar.base.io.text.DataTreeTextFormat" />
     </point>
 </extensions>
