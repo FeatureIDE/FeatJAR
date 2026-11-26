@@ -41,10 +41,10 @@ import java.util.List;
  *
  * @author Elias Kuiter
  */
-public class TrueFalseRemover implements ITreeVisitor<IFormula, Void> {
+public class TrueFalseSubstituter implements ITreeVisitor<IFormula, Void> {
     protected final Variable variable;
 
-    public TrueFalseRemover(Variable variable) {
+    public TrueFalseSubstituter(Variable variable) {
         this.variable = variable;
     }
 
