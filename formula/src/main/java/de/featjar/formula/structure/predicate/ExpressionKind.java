@@ -112,7 +112,7 @@ public interface ExpressionKind extends Predicate<IExpression> {
     }
 
     default void assertFor(IExpression expression) {
-        if (!test(expression)) throw new ExpressionKindNotSupportedException(this);
+        if (!test(expression)) throw new ExpressionKindNotSupportedException(expression.getKind(), this);
     }
 
     @SafeVarargs

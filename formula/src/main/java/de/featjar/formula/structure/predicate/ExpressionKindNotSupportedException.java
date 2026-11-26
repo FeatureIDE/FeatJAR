@@ -25,7 +25,7 @@ public class ExpressionKindNotSupportedException extends RuntimeException {
 
     public ExpressionKindNotSupportedException() {}
 
-    public ExpressionKindNotSupportedException(ExpressionKind expressionKind) {
-        super("expression kind not supported, expected " + expressionKind.getName());
+    public ExpressionKindNotSupportedException(ExpressionKind actual, ExpressionKind expected) {
+        super("expression kind <" + actual.getName() + "> not supported, expected <" + expected.getName() + ">");
     }
 }
