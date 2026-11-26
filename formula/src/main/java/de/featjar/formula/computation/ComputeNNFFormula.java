@@ -20,14 +20,18 @@
  */
 package de.featjar.formula.computation;
 
-import de.featjar.base.computation.*;
+import de.featjar.base.computation.AComputation;
+import de.featjar.base.computation.Dependency;
+import de.featjar.base.computation.IComputation;
+import de.featjar.base.computation.Progress;
 import de.featjar.base.data.Result;
 import de.featjar.base.tree.Trees;
 import de.featjar.formula.structure.IFormula;
 import de.featjar.formula.structure.connective.Reference;
-import de.featjar.formula.structure.predicate.ExpressionKind;
-import de.featjar.formula.structure.term.value.Variable;
-import de.featjar.formula.visitor.*;
+import de.featjar.formula.visitor.AndOrSimplifier;
+import de.featjar.formula.visitor.ConnectiveReplacer;
+import de.featjar.formula.visitor.DeMorganApplier;
+import de.featjar.formula.visitor.TrueFalseSimplifier;
 import java.util.List;
 
 /**
@@ -38,7 +42,7 @@ import java.util.List;
 public class ComputeNNFFormula extends AComputation<IFormula> {
     protected static final Dependency<IFormula> FORMULA = Dependency.newDependency(IFormula.class);
 
-    public ComputeNNFFormula(IComputation<IFormula> formula) {
+    public ComputeNNFFormula(IComputation<? extends IFormula> formula) {
         super(formula);
     }
 
@@ -49,22 +53,11 @@ public class ComputeNNFFormula extends AComputation<IFormula> {
     @Override
     public Result<IFormula> compute(List<Object> dependencyList, Progress progress) {
         IFormula formula = FORMULA.get(dependencyList);
-        List<Variable> variables = (formula instanceof Reference)
-                ? getVariables(((Reference) formula).getExpression())
-                : getVariables(formula);
-        if (variables.isEmpty()) throw new IllegalArgumentException("requires at least one variable");
-        Variable variable = variables.get(0);
         return Reference.mutateClone(
                 formula,
                 reference -> Trees.traverse(reference, new ConnectiveReplacer())
                         .mapResult(_void -> Trees.traverse(reference, new DeMorganApplier()))
                         .mapResult(_void -> Trees.traverse(reference, new TrueFalseSimplifier()))
-                        .mapResult(_void -> Trees.traverse(reference, new TrueFalseRemover(variable)))
                         .mapResult(_void -> Trees.traverse(reference, new AndOrSimplifier())));
-    }
-
-    private List<Variable> getVariables(IFormula formula) {
-        ExpressionKind.BOOLEAN.assertFor(formula);
-        return formula.getVariables();
     }
 }

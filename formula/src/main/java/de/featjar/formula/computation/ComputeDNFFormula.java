@@ -31,7 +31,10 @@ import de.featjar.formula.structure.connective.And;
 import de.featjar.formula.structure.connective.Or;
 import de.featjar.formula.structure.connective.Reference;
 import de.featjar.formula.structure.predicate.ExpressionKind;
+import de.featjar.formula.structure.predicate.False;
 import de.featjar.formula.structure.predicate.Literal;
+import de.featjar.formula.structure.predicate.True;
+
 import java.util.List;
 
 /**
@@ -64,6 +67,12 @@ public class ComputeDNFFormula extends AComputation<IFormula> {
             nnfFormula = referenceFormula.getExpression();
         } else {
             referenceFormula = null;
+        }
+        if (nnfFormula == True.INSTANCE) {
+            return Result.of(new Or(new And()));
+        }
+        if (nnfFormula == False.INSTANCE) {
+            return Result.of(new Or());
         }
         if (!ExpressionKind.NNF.test(nnfFormula)) {
             throw new IllegalArgumentException("Formula is not in NNF");
