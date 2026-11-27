@@ -18,35 +18,34 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
-import java.util.List;
-import java.util.function.DoubleSupplier;
-
-public class CountMetrics extends AAggregatableMetrics {
-
-    private final ICountFunction function;
-
-    public CountMetrics(ICountFunction function) {
-        this.function = function;
-    }
-
-    public static List<ISampleMetric> getAllAggregates(ICountFunction function) {
-        return new CountMetrics(function).getAllAggregates();
-    }
+/**
+ * Computes the Jaccard distance between two literal arrays. Considers only
+ * positive literals.
+ *
+ * @author Sebastian Krieter
+ */
+public class JaccardSelectedDistance implements IDistanceFunction {
 
     @Override
-    protected double[] computeValues() {
-        final int size = sample.size();
-        final double[] values = new double[size];
-        for (int i = 0; i < (size - 1); i++) {
-            values[i] = function.compute(sample.get(i));
+    public double compute(final int[] literals1, final int[] literals2) {
+        double sum = 0;
+        double sumA = 0;
+        double sumB = 0;
+        for (int k = 0; k < literals1.length; k++) {
+            final int a = ~literals1[k] >>> (Integer.SIZE - 1);
+            final int b = ~literals2[k] >>> (Integer.SIZE - 1);
+            sumA += a;
+            sumB += b;
+            sum += a & b;
         }
-        return values;
+        final double similarity = sum / ((sumA + sumB) - sum);
+        return 1 - similarity;
     }
 
     @Override
-    public ISampleMetric getAggregate(String name, DoubleSupplier aggregate) {
-        return new DoubleMetric(function.getName() + "_count_" + name, aggregate);
+    public String getName() {
+        return "JaccardSelected";
     }
 }

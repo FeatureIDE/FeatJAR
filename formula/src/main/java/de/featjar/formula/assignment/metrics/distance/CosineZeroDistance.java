@@ -18,16 +18,34 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
 /**
- * Computes the distance between to literal arrays (e.g., configurations).
+ * Computes the Cosine distance between two literal arrays. Negative literals
+ * are treated as zero, positive literals as one.
  *
  * @author Sebastian Krieter
  */
-public interface IDistanceFunction {
+public class CosineZeroDistance implements IDistanceFunction {
 
-    double computeDistance(final int[] literals1, final int[] literals2);
+    @Override
+    public double compute(final int[] literals1, final int[] literals2) {
+        double sum = 0;
+        double sumA = 0;
+        double sumB = 0;
+        for (int k = 0; k < literals1.length; k++) {
+            final int a = ~literals1[k] >>> (Integer.SIZE - 1);
+            final int b = ~literals2[k] >>> (Integer.SIZE - 1);
+            sumA += a;
+            sumB += b;
+            sum += a & b;
+        }
+        final double cosineSimilarity = sum / Math.sqrt(sumA * sumB);
+        return (1 - cosineSimilarity) / 2.0;
+    }
 
-    String getName();
+    @Override
+    public String getName() {
+        return "CosineZero";
+    }
 }

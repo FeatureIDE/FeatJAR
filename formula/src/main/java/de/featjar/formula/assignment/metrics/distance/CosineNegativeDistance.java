@@ -18,27 +18,28 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
 /**
- * Computes the Euclidean distance between two literal arrays. Negative literals
- * are treated as zero, positive literals as one.
+ * Computes the Cosine distance between two literal arrays. Negative literals
+ * are treated as negative one, positive literals as one.
  *
  * @author Sebastian Krieter
  */
-public class EuclideanDistance implements IDistanceFunction {
+public class CosineNegativeDistance implements IDistanceFunction {
 
     @Override
-    public double computeDistance(final int[] literals1, final int[] literals2) {
-        double conflicts = 0;
+    public double compute(final int[] literals1, final int[] literals2) {
+        double sum = 0;
         for (int k = 0; k < literals1.length; k++) {
-            conflicts += (literals1[k] != literals2[k]) ? 1 : 0;
+            sum += literals1[k] == literals2[k] ? 1 : -1;
         }
-        return Math.sqrt(conflicts);
+        final double cosineSimilarity = sum / literals1.length;
+        return (1 - cosineSimilarity) / 2.0;
     }
 
     @Override
     public String getName() {
-        return "Euclidean";
+        return "CosineNegative";
     }
 }

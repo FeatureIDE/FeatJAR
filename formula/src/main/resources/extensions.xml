@@ -38,6 +38,7 @@
 		<extension id="de.featjar.formula.cli.ConvertAssignmentFormatCommand" />
 		<extension id="de.featjar.formula.cli.ConvertFormulaFormatCommand" />
 		<extension id="de.featjar.formula.cli.PrintCommand" />
+		<extension id="de.featjar.formula.cli.PrintSampleStatisticsCommand" />
 	</point>
 	<point id="de.featjar.composition.cli.PreprocessorCommand" priority="15">
 		<extension id="de.featjar.composition.cli.PreprocessorCheckCommand" />

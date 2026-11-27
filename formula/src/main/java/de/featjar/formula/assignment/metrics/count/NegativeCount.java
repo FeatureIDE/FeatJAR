@@ -18,34 +18,25 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.count;
+
+import de.featjar.formula.assignment.metrics.ISingleElementFunction;
+import java.util.Arrays;
 
 /**
- * Computes the Overlap distance between two literal arrays. Considers only
- * negative literals.
+ * Computes the number of negative literals in a solution.
  *
  * @author Sebastian Krieter
  */
-public class OverlapDeselectedDistance implements IDistanceFunction {
+public class NegativeCount implements ISingleElementFunction {
 
     @Override
-    public double computeDistance(final int[] literals1, final int[] literals2) {
-        double sum = 0;
-        double sumA = 0;
-        double sumB = 0;
-        for (int k = 0; k < literals1.length; k++) {
-            final int a = literals1[k] >>> (Integer.SIZE - 1);
-            final int b = literals2[k] >>> (Integer.SIZE - 1);
-            sumA += a;
-            sumB += b;
-            sum += a & b;
-        }
-        final double similarity = sum / Math.min(sumA, sumB);
-        return 1 - similarity;
+    public double compute(int[] literals) {
+        return (double) Arrays.stream(literals).filter(integer -> integer < 0).count() / literals.length;
     }
 
     @Override
     public String getName() {
-        return "OverlapDeselected";
+        return "Negative";
     }
 }

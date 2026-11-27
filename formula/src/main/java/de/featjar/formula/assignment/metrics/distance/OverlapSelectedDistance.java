@@ -18,34 +18,34 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
 /**
- * Computes the Sørensen–Dice distance between two literal arrays. Considers
- * only negative literals.
+ * Computes the Overlap distance between two literal arrays. Considers only
+ * positive literals.
  *
  * @author Sebastian Krieter
  */
-public class SorensenDiceDeselectedDistance implements IDistanceFunction {
+public class OverlapSelectedDistance implements IDistanceFunction {
 
     @Override
-    public double computeDistance(final int[] literals1, final int[] literals2) {
+    public double compute(final int[] literals1, final int[] literals2) {
         double sum = 0;
         double sumA = 0;
         double sumB = 0;
         for (int k = 0; k < literals1.length; k++) {
-            final int a = literals1[k] >>> (Integer.SIZE - 1);
-            final int b = literals2[k] >>> (Integer.SIZE - 1);
+            final int a = ~literals1[k] >>> (Integer.SIZE - 1);
+            final int b = ~literals2[k] >>> (Integer.SIZE - 1);
             sumA += a;
             sumB += b;
             sum += a & b;
         }
-        final double similarity = (2 * sum) / (sumA + sumB);
+        final double similarity = sum / Math.min(sumA, sumB);
         return 1 - similarity;
     }
 
     @Override
     public String getName() {
-        return "SorensenDiceDeselected";
+        return "OverlapSelected";
     }
 }

@@ -18,26 +18,34 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
 /**
- * Computes the Hamming distance between two literal arrays.
+ * Computes the Sørensen–Dice distance between two literal arrays. Considers
+ * only positive literals.
  *
  * @author Sebastian Krieter
  */
-public class HammingDistance implements IDistanceFunction {
+public class SorensenDiceSelectedDistance implements IDistanceFunction {
 
     @Override
-    public double computeDistance(final int[] literals1, final int[] literals2) {
-        double conflicts = 0;
+    public double compute(final int[] literals1, final int[] literals2) {
+        double sum = 0;
+        double sumA = 0;
+        double sumB = 0;
         for (int k = 0; k < literals1.length; k++) {
-            conflicts += (literals1[k] != literals2[k]) ? 1 : 0;
+            final int a = ~literals1[k] >>> (Integer.SIZE - 1);
+            final int b = ~literals2[k] >>> (Integer.SIZE - 1);
+            sumA += a;
+            sumB += b;
+            sum += a & b;
         }
-        return conflicts / literals1.length;
+        final double similarity = (2 * sum) / (sumA + sumB);
+        return 1 - similarity;
     }
 
     @Override
     public String getName() {
-        return "Hamming";
+        return "SorensenDiceSelected";
     }
 }

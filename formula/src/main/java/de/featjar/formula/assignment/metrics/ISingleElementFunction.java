@@ -21,31 +21,14 @@
 package de.featjar.formula.assignment.metrics;
 
 /**
- * Computes the Jaccard distance between two literal arrays. Considers only
- * positive literals.
+ * Computes some property of an int array (e.g., number of
+ * positive elements).
  *
  * @author Sebastian Krieter
  */
-public class JaccardSelectedDistance implements IDistanceFunction {
+public interface ISingleElementFunction {
 
-    @Override
-    public double computeDistance(final int[] literals1, final int[] literals2) {
-        double sum = 0;
-        double sumA = 0;
-        double sumB = 0;
-        for (int k = 0; k < literals1.length; k++) {
-            final int a = ~literals1[k] >>> (Integer.SIZE - 1);
-            final int b = ~literals2[k] >>> (Integer.SIZE - 1);
-            sumA += a;
-            sumB += b;
-            sum += a & b;
-        }
-        final double similarity = sum / ((sumA + sumB) - sum);
-        return 1 - similarity;
-    }
+    double compute(final int[] literals);
 
-    @Override
-    public String getName() {
-        return "JaccardSelected";
-    }
+    String getName();
 }

@@ -18,24 +18,8 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.distance;
 
-import de.featjar.formula.assignment.BooleanAssignment;
+import de.featjar.formula.assignment.metrics.IDoubleElementFunction;
 
-/**
- * Computes the number of negative literals in a solution.
- *
- * @author Sebastian Krieter
- */
-public class NegativeCount implements ICountFunction {
-
-    @Override
-    public double compute(BooleanAssignment literals) {
-        return (double) literals.countNegatives() / literals.size();
-    }
-
-    @Override
-    public String getName() {
-        return "Negative";
-    }
-}
+public interface IDistanceFunction extends IDoubleElementFunction {}

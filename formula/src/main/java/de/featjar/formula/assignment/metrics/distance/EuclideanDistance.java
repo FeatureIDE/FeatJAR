@@ -18,19 +18,27 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
-
-import de.featjar.formula.assignment.BooleanAssignment;
+package de.featjar.formula.assignment.metrics.distance;
 
 /**
- * Computes the count of some property within a literal array (e.g., number of
- * positive literals).
+ * Computes the Euclidean distance between two literal arrays. Negative literals
+ * are treated as zero, positive literals as one.
  *
  * @author Sebastian Krieter
  */
-public interface ICountFunction {
+public class EuclideanDistance implements IDistanceFunction {
 
-    double compute(final BooleanAssignment literals);
+    @Override
+    public double compute(final int[] literals1, final int[] literals2) {
+        double conflicts = 0;
+        for (int k = 0; k < literals1.length; k++) {
+            conflicts += (literals1[k] != literals2[k]) ? 1 : 0;
+        }
+        return Math.sqrt(conflicts);
+    }
 
-    String getName();
+    @Override
+    public String getName() {
+        return "Euclidean";
+    }
 }

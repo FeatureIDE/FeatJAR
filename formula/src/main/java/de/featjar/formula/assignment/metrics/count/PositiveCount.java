@@ -18,20 +18,21 @@
  *
  * See <https://github.com/FeatureIDE/FeatJAR-formula> for further information.
  */
-package de.featjar.formula.assignment.metrics;
+package de.featjar.formula.assignment.metrics.count;
 
-import de.featjar.formula.assignment.BooleanAssignment;
+import de.featjar.formula.assignment.metrics.ISingleElementFunction;
+import java.util.Arrays;
 
 /**
  * Computes the number of positive literals in a solution.
  *
  * @author Sebastian Krieter
  */
-public class PositiveCount implements ICountFunction {
+public class PositiveCount implements ISingleElementFunction {
 
     @Override
-    public double compute(BooleanAssignment literals) {
-        return (double) literals.countPositives() / literals.size();
+    public double compute(int[] literals) {
+        return (double) Arrays.stream(literals).filter(integer -> integer > 0).count() / literals.length;
     }
 
     @Override
