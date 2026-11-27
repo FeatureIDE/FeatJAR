@@ -26,6 +26,7 @@ import de.featjar.base.data.Result;
 import de.featjar.base.tree.DataTree;
 import de.featjar.formula.assignment.BooleanAssignment;
 import de.featjar.formula.assignment.BooleanAssignmentList;
+import de.featjar.formula.computation.ABooleanAssignmentListComputation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
