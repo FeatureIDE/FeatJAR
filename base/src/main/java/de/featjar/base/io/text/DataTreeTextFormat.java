@@ -22,10 +22,10 @@ package de.featjar.base.io.text;
 
 import de.featjar.base.data.Result;
 import de.featjar.base.io.IDataTreeFormat;
-import de.featjar.base.tree.DataTree;
+import de.featjar.base.tree.IDataTree;
 import de.featjar.base.tree.Trees;
 import de.featjar.base.tree.structure.ITree;
-import de.featjar.base.tree.visitor.TreePrinter;
+import de.featjar.base.tree.visitor.PrettyTreePrinter;
 
 /**
  * An IFormat class that take an AnalysisTree as input and can serialize it into CSV String.
@@ -35,7 +35,7 @@ import de.featjar.base.tree.visitor.TreePrinter;
  * @author Florian Beese
  * @author Sebastian Krieter
  */
-public class DataTreeTextFormat extends ATextFormat<DataTree<?>> implements IDataTreeFormat {
+public class DataTreeTextFormat extends ATextFormat<IDataTree<?>> implements IDataTreeFormat {
 
     @Override
     public boolean supportsWrite() {
@@ -43,13 +43,12 @@ public class DataTreeTextFormat extends ATextFormat<DataTree<?>> implements IDat
     }
 
     @Override
-    public Result<String> serialize(DataTree<?> dataTree) {
-        return Trees.traverse(
-                dataTree, new TreePrinter().setIndentation("| ").setToStringFunction(this::treeNodeToString));
+    public Result<String> serialize(IDataTree<?> dataTree) {
+        return Trees.traverse(dataTree, new PrettyTreePrinter().setToStringFunction(this::treeNodeToString));
     }
 
     private String treeNodeToString(ITree<?> node) {
-        DataTree<?> dataNode = ((DataTree<?>) node);
+        IDataTree<?> dataNode = ((IDataTree<?>) node);
         Object value = dataNode.getValue().orElse(null);
         return dataNode.getAttribute().getSimpleName() + (value == null ? "" : ": " + String.valueOf(value));
     }

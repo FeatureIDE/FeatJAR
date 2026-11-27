@@ -22,7 +22,7 @@ package de.featjar.base.io.csv;
 
 import de.featjar.base.data.Result;
 import de.featjar.base.io.IDataTreeFormat;
-import de.featjar.base.tree.DataTree;
+import de.featjar.base.tree.IDataTree;
 import de.featjar.base.tree.Trees;
 import de.featjar.base.tree.visitor.ITreeVisitor;
 import de.featjar.base.tree.visitor.ITreeVisitor.TraversalAction;
@@ -36,7 +36,7 @@ import de.featjar.base.tree.visitor.PreOrderVisitor;
  * @author Florian Beese
  * @author Sebastian Krieter
  */
-public class DataTreeCSVFormat extends ACSVFormat<DataTree<?>> implements IDataTreeFormat {
+public class DataTreeCSVFormat extends ACSVFormat<IDataTree<?>> implements IDataTreeFormat {
 
     private static final String NAMESPACE_SEPARATOR = "/";
 
@@ -46,7 +46,7 @@ public class DataTreeCSVFormat extends ACSVFormat<DataTree<?>> implements IDataT
     }
 
     @Override
-    public Result<String> serialize(DataTree<?> analysisTree) {
+    public Result<String> serialize(IDataTree<?> analysisTree) {
         final StringBuilder csv = new StringBuilder();
         csv.append("Prefix").append(VALUE_SEPARATOR);
         csv.append("Name").append(VALUE_SEPARATOR);
@@ -54,7 +54,7 @@ public class DataTreeCSVFormat extends ACSVFormat<DataTree<?>> implements IDataT
         csv.append("Value").append(LINE_SEPARATOR);
 
         Trees.traverse(analysisTree, new PreOrderVisitor<>(path -> {
-            final DataTree<?> node = ITreeVisitor.getCurrentNode(path);
+            final IDataTree<?> node = ITreeVisitor.getCurrentNode(path);
             int parentIndex = path.size() - 1;
             if (parentIndex > 0) {
                 csv.append(path.get(0).getAttribute().getSimpleName());

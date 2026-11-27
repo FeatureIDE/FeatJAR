@@ -21,11 +21,11 @@
 package de.featjar.base.io;
 
 import de.featjar.base.io.format.IFormat;
-import de.featjar.base.tree.DataTree;
+import de.featjar.base.tree.IDataTree;
 
 /**
- * Interface for format handling {@link DataTree data trees}.
+ * Interface for format handling {@link IDataTree data trees}.
  *
  * @author Sebastian Krieter
  */
-public interface IDataTreeFormat extends IFormat<DataTree<?>> {}
+public interface IDataTreeFormat extends IFormat<IDataTree<?>> {}

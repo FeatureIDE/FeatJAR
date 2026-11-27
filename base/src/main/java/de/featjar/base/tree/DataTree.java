@@ -22,7 +22,6 @@ package de.featjar.base.tree;
 
 import de.featjar.base.data.Attribute;
 import de.featjar.base.data.Attributes;
-import de.featjar.base.data.Result;
 import de.featjar.base.data.ValueUtils;
 import de.featjar.base.data.Void;
 import de.featjar.base.tree.structure.ATree;
@@ -40,13 +39,13 @@ import java.util.function.BinaryOperator;
 import java.util.function.Supplier;
 
 /**
- * A tree of nodes with a given name and some data.
+ * Implementation of {@link IDataTree} storing an arbitrary object as data.
  *
  * @param <T> type of value this node holds
  * @author Mohammad Khair Almekkawi
  * @author Florian Beese
  */
-public class DataTree<T> extends ATree<DataTree<?>> {
+public class DataTree<T> extends ATree<IDataTree<?>> implements IDataTree<T> {
 
     public static final String NAMESPACE = DataTree.class.getSimpleName();
 
@@ -54,7 +53,7 @@ public class DataTree<T> extends ATree<DataTree<?>> {
         return new DataTree<>(Attributes.get(NAMESPACE, Objects.requireNonNull(name), Void.class), (Void) null);
     }
 
-    public static DataTree<Void> of(String name, List<DataTree<?>> children) {
+    public static DataTree<Void> of(String name, List<? extends IDataTree<?>> children) {
         return new DataTree<>(
                 Attributes.get(NAMESPACE, Objects.requireNonNull(name), Void.class), (Void) null, children);
     }
@@ -64,14 +63,14 @@ public class DataTree<T> extends ATree<DataTree<?>> {
     }
 
     @SuppressWarnings("unchecked")
-    public static <R> DataTree<R> ofValue(String name, R value, List<DataTree<?>> children) {
+    public static <R> DataTree<R> ofValue(String name, R value, List<? extends IDataTree<?>> children) {
         return new DataTree<>(
                 Attributes.get(NAMESPACE, Objects.requireNonNull(name), (Class<R>) value.getClass()), value, children);
     }
 
     @SuppressWarnings("unchecked")
     public static <R> DataTree<R> ofAggregator(
-            String name, R defaultValue, BinaryOperator<R> aggregator, List<DataTree<R>> children) {
+            String name, R defaultValue, BinaryOperator<R> aggregator, List<? extends IDataTree<R>> children) {
         return new DataTree<>(
                 Attributes.get(NAMESPACE, Objects.requireNonNull(name), (Class<R>) defaultValue.getClass()),
                 aggregator,
@@ -84,7 +83,7 @@ public class DataTree<T> extends ATree<DataTree<?>> {
             Class<R> type,
             BinaryOperator<R> aggregator,
             Supplier<R> defaultValue,
-            List<DataTree<R>> children) {
+            List<? extends IDataTree<R>> children) {
         return new DataTree<>(
                 Attributes.get(NAMESPACE, Objects.requireNonNull(name), type), aggregator, defaultValue, children);
     }
@@ -108,16 +107,17 @@ public class DataTree<T> extends ATree<DataTree<?>> {
         return new DataTree<>(attribute, aggregator, defaultValue, children);
     }
 
-    private static <R> R aggregate(BinaryOperator<R> aggregator, Supplier<R> defaultValue, List<DataTree<R>> children) {
-        Iterator<DataTree<R>> iterator = children.iterator();
+    private static <R> R aggregate(
+            BinaryOperator<R> aggregator, Supplier<R> defaultValue, List<? extends IDataTree<R>> children) {
+        Iterator<? extends IDataTree<R>> iterator = children.iterator();
         if (aggregator != null) {
             R aggregatedValue = null;
             while (iterator.hasNext()) {
-                R value = iterator.next().value;
+                Optional<R> value = iterator.next().getValue();
                 if (aggregatedValue == null) {
-                    aggregatedValue = value;
-                } else if (value != null) {
-                    aggregatedValue = aggregator.apply(aggregatedValue, value);
+                    aggregatedValue = value.orElse(null);
+                } else if (value.isPresent()) {
+                    aggregatedValue = aggregator.apply(aggregatedValue, value.get());
                 }
             }
             if (aggregatedValue != null) {
@@ -140,19 +140,19 @@ public class DataTree<T> extends ATree<DataTree<?>> {
         this.value = value;
     }
 
-    public DataTree(Attribute<T> attribute, DataTree<?>... children) {
+    public DataTree(Attribute<T> attribute, IDataTree<?>... children) {
         this(attribute, null, Arrays.asList(children));
     }
 
-    public DataTree(Attribute<T> attribute, List<DataTree<?>> children) {
+    public DataTree(Attribute<T> attribute, List<? extends IDataTree<?>> children) {
         this(attribute, null, children);
     }
 
-    public DataTree(Attribute<T> attribute, T value, DataTree<?>... children) {
+    public DataTree(Attribute<T> attribute, T value, IDataTree<?>... children) {
         this(attribute, value, Arrays.asList(children));
     }
 
-    public DataTree(Attribute<T> attribute, T value, List<DataTree<?>> children) {
+    public DataTree(Attribute<T> attribute, T value, List<? extends IDataTree<?>> children) {
         super(children.size());
         this.attribute = Objects.requireNonNull(attribute);
         this.value = value;
@@ -163,7 +163,7 @@ public class DataTree<T> extends ATree<DataTree<?>> {
             Attribute<T> attribute,
             BinaryOperator<T> aggregator,
             Supplier<T> defaultValue,
-            List<DataTree<T>> children) {
+            List<? extends IDataTree<T>> children) {
         super(children.size());
         this.attribute = Objects.requireNonNull(attribute);
         this.value = aggregate(aggregator, defaultValue, children);
@@ -183,28 +183,16 @@ public class DataTree<T> extends ATree<DataTree<?>> {
         return Optional.ofNullable(value);
     }
 
-    /**
-     * {@return the child of this node with the specified attribute name, if any}
-     *
-     * @param name the simple name of the attribute
-     */
-    public Result<DataTree<?>> getChild(String name) {
-        for (DataTree<?> child : getChildren()) {
-            if (Objects.equals(name, child.attribute.getSimpleName())) {
-                return Result.of(child);
-            }
-        }
-        return Result.empty();
-    }
-
     @Override
     public DataTree<T> cloneNode() {
         return new DataTree<>(this);
     }
 
     @Override
-    public boolean equalsNode(DataTree<?> other) {
-        return Objects.equals(attribute, other.attribute) && Objects.deepEquals(value, other.value);
+    public boolean equalsNode(IDataTree<?> other) {
+        return (other instanceof DataTree<?> otherDataTree)
+                && Objects.equals(attribute, otherDataTree.attribute)
+                && Objects.deepEquals(value, otherDataTree.value);
     }
 
     @Override
