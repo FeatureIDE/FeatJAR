@@ -22,7 +22,7 @@ package de.featjar.formula.structure;
 
 import de.featjar.base.data.Problem;
 import de.featjar.base.tree.Trees;
-import de.featjar.base.tree.visitor.TreePrinter;
+import de.featjar.base.tree.visitor.PrettyTreePrinter;
 import de.featjar.formula.structure.connective.And;
 import de.featjar.formula.structure.connective.AtLeast;
 import de.featjar.formula.structure.connective.AtMost;
@@ -85,7 +85,7 @@ public class Expressions {
     public static String print(IExpression expression) {
         return Trees.traverse(
                         expression,
-                        new TreePrinter().setFilter(t -> !(t instanceof Variable) && !(t instanceof Constant)))
+                        new PrettyTreePrinter().setFilter(t -> !(t instanceof Variable) && !(t instanceof Constant)))
                 .get();
     }
 

@@ -27,7 +27,7 @@ import de.featjar.base.env.IBrowsable;
 import de.featjar.base.io.graphviz.GraphVizTreeFormat;
 import de.featjar.base.tree.Trees;
 import de.featjar.base.tree.visitor.ITreeVisitor;
-import de.featjar.base.tree.visitor.TreePrinter;
+import de.featjar.base.tree.visitor.SimpleTreePrinter;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -423,7 +423,7 @@ public interface ITree<T extends ITree<T>> extends IBrowsable<GraphVizTreeFormat
      * {@return the tree printed as a string}
      */
     default String print() {
-        return Trees.traverse(this, new TreePrinter()).orElse("");
+        return Trees.traverse(this, new SimpleTreePrinter()).orElse("");
     }
 
     /**

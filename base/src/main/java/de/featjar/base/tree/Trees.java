@@ -26,7 +26,7 @@ import de.featjar.base.data.Void;
 import de.featjar.base.tree.structure.ITree;
 import de.featjar.base.tree.visitor.ITreeVisitor;
 import de.featjar.base.tree.visitor.ITreeVisitor.TraversalAction;
-import de.featjar.base.tree.visitor.TreePrinter;
+import de.featjar.base.tree.visitor.SimpleTreePrinter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -280,7 +280,7 @@ public class Trees {
      * @param root the tree to print
      */
     public static String print(ITree<?> root) {
-        return Trees.traverse(root, new TreePrinter()).get();
+        return Trees.traverse(root, new SimpleTreePrinter()).get();
     }
 
     private static class StackEntry<T> {

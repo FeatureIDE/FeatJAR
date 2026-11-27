@@ -29,19 +29,15 @@ import java.util.function.Predicate;
 /**
  * Prints a tree as a string.
  * Useful for debugging.
+ * Uses a simple two space indentation per level.
  * Implemented as a preorder traversal.
  *
  * @author Sebastian Krieter
  */
-public class TreePrinter implements ITreeVisitor<ITree<?>, String> {
+public class SimpleTreePrinter implements ITreeVisitor<ITree<?>, String> {
     private final StringBuilder treeStringBuilder = new StringBuilder();
-    private String indentation = "  ";
     private Predicate<ITree<?>> filter = null;
     private Function<ITree<?>, String> toStringFunction = Object::toString;
-
-    public String getIndentation() {
-        return indentation;
-    }
 
     public Predicate<ITree<?>> getFilter() {
         return filter;
@@ -51,17 +47,12 @@ public class TreePrinter implements ITreeVisitor<ITree<?>, String> {
         return toStringFunction;
     }
 
-    public TreePrinter setIndentation(String indentation) {
-        this.indentation = indentation;
-        return this;
-    }
-
-    public TreePrinter setFilter(Predicate<ITree<?>> filter) {
+    public SimpleTreePrinter setFilter(Predicate<ITree<?>> filter) {
         this.filter = filter;
         return this;
     }
 
-    public TreePrinter setToStringFunction(Function<ITree<?>, String> toStringFunction) {
+    public SimpleTreePrinter setToStringFunction(Function<ITree<?>, String> toStringFunction) {
         this.toStringFunction = toStringFunction;
         return this;
     }
@@ -81,7 +72,7 @@ public class TreePrinter implements ITreeVisitor<ITree<?>, String> {
         final ITree<?> currentNode = ITreeVisitor.getCurrentNode(path);
         if ((filter == null) || filter.test(currentNode)) {
             try {
-                treeStringBuilder.append(String.valueOf(indentation).repeat(Math.max(0, path.size() - 1)));
+                treeStringBuilder.append(printIndentation(path));
                 treeStringBuilder.append(toStringFunction.apply(currentNode));
                 treeStringBuilder.append('\n');
             } catch (final Exception e) {
@@ -89,5 +80,9 @@ public class TreePrinter implements ITreeVisitor<ITree<?>, String> {
             }
         }
         return TraversalAction.CONTINUE;
+    }
+
+    protected String printIndentation(List<ITree<?>> path) {
+        return String.valueOf("  ").repeat(Math.max(0, path.size() - 1));
     }
 }
