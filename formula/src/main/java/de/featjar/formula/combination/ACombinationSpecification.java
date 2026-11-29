@@ -98,18 +98,24 @@ public abstract class ACombinationSpecification implements ICombinationSpecifica
         }
     }
 
+    /**
+     * {@inheritDoc}<br/><br/>
+     *
+     * Returns the same instance.
+     */
     @Override
-    public void remap(VariableMap newVariableMap) {
+    public ACombinationSpecification remap(VariableMap newVariableMap, boolean integrateOldVariables) {
         if (variableMap == newVariableMap) {
-            return;
+            return this;
         }
         Objects.requireNonNull(newVariableMap);
         if (elements == null) {
             setElements(newVariableMap.getVariables().get(), newVariableMap);
         } else {
-            variableMap.remap(elements, elements, newVariableMap, false);
+            variableMap.remap(elements, elements, newVariableMap, integrateOldVariables);
             variableMap = newVariableMap;
         }
+        return this;
     }
 
     public abstract void forEach(Consumer<int[]> consumer);

@@ -101,12 +101,12 @@ public abstract class AComputeTWiseCoverage extends AComputation<CoverageStatist
     }
 
     protected void adaptVariableMap(List<Object> dependencyList) {
-        excludeFilter = EXCLUDE_INTERACTIONS.get(dependencyList).remap(sample.getVariableMap());
-        includeFilter = INCLUDE_INTERACTIONS.get(dependencyList).remap(sample.getVariableMap());
+        excludeFilter = EXCLUDE_INTERACTIONS.get(dependencyList).remap(sample.getVariableMap(), false);
+        includeFilter = INCLUDE_INTERACTIONS.get(dependencyList).remap(sample.getVariableMap(), false);
     }
 
     protected void adaptToMergedVariableMap(VariableMap mergedVariableMap) {
-        sample = sample.remap(mergedVariableMap);
+        sample = sample.remap(mergedVariableMap, true);
     }
 
     protected VariableMap getReferenceVariableMap() {

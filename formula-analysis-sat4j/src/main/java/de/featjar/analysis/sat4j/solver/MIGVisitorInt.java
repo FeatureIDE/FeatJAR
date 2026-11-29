@@ -42,7 +42,7 @@ public class MIGVisitorInt implements IMIGVisitor {
     }
 
     public MIGVisitorInt(ModalImplicationGraph mig) {
-        this(mig, new int[mig.size]);
+        this(mig, new int[mig.variableMap.size()]);
     }
 
     public int[] getModel() {

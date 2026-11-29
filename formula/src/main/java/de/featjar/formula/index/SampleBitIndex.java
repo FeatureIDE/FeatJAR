@@ -288,12 +288,12 @@ public class SampleBitIndex implements ISampleIndex {
     }
 
     @Override
-    public SampleBitIndex remap(VariableMap newVariableMap) {
+    public SampleBitIndex remap(VariableMap newVariableMap, boolean integrateOldVariables) {
         int newNumberOfVariables = variableMap.size();
         BitSet[] newBitSetReference = new BitSet[2 * newNumberOfVariables + 1];
 
         for (int index = 1; index <= numberOfVariables; index++) {
-            int remapedIndex = variableMap.remap(index, newVariableMap, true);
+            int remapedIndex = variableMap.remap(index, newVariableMap, integrateOldVariables);
             newBitSetReference[newNumberOfVariables + remapedIndex] = bitSetReference[numberOfVariables + index];
             newBitSetReference[newNumberOfVariables - remapedIndex] = bitSetReference[numberOfVariables - index];
         }
@@ -301,5 +301,10 @@ public class SampleBitIndex implements ISampleIndex {
         bitSetReference = newBitSetReference;
         variableMap = newVariableMap;
         return this;
+    }
+
+    @Override
+    public SampleBitIndex remap(VariableMap variableMap) {
+        return remap(variableMap, false);
     }
 }

@@ -100,9 +100,9 @@ public class ComputeConstraintedTWiseCoverage extends AComputeTWiseCoverage {
     @Override
     protected void adaptToMergedVariableMap(VariableMap mergedVariableMap) {
         super.adaptToMergedVariableMap(mergedVariableMap);
-        assumedAssignment = assumedAssignment.remap(clauseList.getVariableMap(), mergedVariableMap);
-        assumedClauseList = assumedClauseList.remap(mergedVariableMap);
-        clauseList = clauseList.remap(mergedVariableMap);
+        assumedAssignment = assumedAssignment.remap(clauseList.getVariableMap(), mergedVariableMap, true);
+        assumedClauseList = assumedClauseList.remap(mergedVariableMap, true);
+        clauseList = clauseList.remap(mergedVariableMap, true);
     }
 
     @Override

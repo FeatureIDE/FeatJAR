@@ -50,9 +50,15 @@ public class BooleanAssignmentListCombinationSpecification implements ICombinati
         Collections.shuffle(booleanAssignmentList.getAll(), random);
     }
 
+    /**
+     * {@inheritDoc}<br/><br/>
+     *
+     * Returns the same instance.
+     */
     @Override
-    public void remap(VariableMap variableMap) {
-        booleanAssignmentList = booleanAssignmentList.remap(variableMap);
+    public BooleanAssignmentListCombinationSpecification remap(VariableMap variableMap, boolean integrateOldVariables) {
+        booleanAssignmentList = booleanAssignmentList.remap(variableMap, integrateOldVariables);
+        return this;
     }
 
     @Override

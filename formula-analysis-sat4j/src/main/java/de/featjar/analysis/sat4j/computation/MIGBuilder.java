@@ -151,7 +151,7 @@ public class MIGBuilder extends AComputation<ModalImplicationGraph> {
         progress.incrementCurrentStep();
 
         ModalImplicationGraph migVisitorProvider = new ModalImplicationGraph(
-                size, core, strong, clauseIndices, clauses, clauseLengthIndices, clauseLengths);
+                cnfFormula.getVariableMap(), core, strong, clauseIndices, clauses, clauseLengthIndices, clauseLengths);
         return Result.of(migVisitorProvider);
     }
 

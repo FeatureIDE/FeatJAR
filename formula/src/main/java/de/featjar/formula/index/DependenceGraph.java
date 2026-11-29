@@ -77,8 +77,24 @@ public class DependenceGraph implements IDependenceGraph {
         bitSetReference[y].clear(x);
     }
 
-    public int getNumberOfVariables() {
+    @Override
+    public VariableMap getVariableMap() {
+        return variableMap;
+    }
+
+    @Override
+    public int numberOfLiterals() {
+        return 2 * numberOfVariables;
+    }
+
+    @Override
+    public int numberOfVariables() {
         return numberOfVariables;
+    }
+
+    @Override
+    public boolean isDependent(int literal1, int literal2) {
+        return get(literal1, literal2);
     }
 
     @Override
@@ -97,7 +113,12 @@ public class DependenceGraph implements IDependenceGraph {
     }
 
     @Override
-    public DependenceGraph remap(VariableMap newVariableMap) {
+    public DependenceGraph remap(VariableMap newVariables) {
+        return remap(newVariables, false);
+    }
+
+    @Override
+    public DependenceGraph remap(VariableMap newVariableMap, boolean integrateOldVariables) {
         int newNumberOfVariables = variableMap.size();
         BitSet[] newBitSetReference = new BitSet[2 * newNumberOfVariables + 1];
         for (int j = 0; j < bitSetReference.length; j++) {
@@ -106,9 +127,9 @@ public class DependenceGraph implements IDependenceGraph {
 
         DependenceGraph dependenceGraph = new DependenceGraph(newBitSetReference, newVariableMap, newNumberOfVariables);
         for (int var1 = 1; var1 <= numberOfVariables; var1++) {
-            int remappedVar1 = variableMap.remap(var1, newVariableMap, true);
+            int remappedVar1 = variableMap.remap(var1, newVariableMap, integrateOldVariables);
             for (int var2 = 1; var2 <= numberOfVariables; var2++) {
-                int remappedVar2 = variableMap.remap(var2, newVariableMap, true);
+                int remappedVar2 = variableMap.remap(var2, newVariableMap, integrateOldVariables);
 
                 dependenceGraph.set(remappedVar1, remappedVar2, get(var1, var2));
                 dependenceGraph.set(-remappedVar1, remappedVar2, get(-var1, var2));

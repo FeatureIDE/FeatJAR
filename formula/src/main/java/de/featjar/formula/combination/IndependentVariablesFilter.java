@@ -33,18 +33,14 @@ public class IndependentVariablesFilter implements ICombinationFilter {
         this.independentVariables = independentVariables;
     }
 
-    private IndependentVariablesFilter(IndependentVariablesFilter filter, VariableMap variableMap) {
-        this.variableMap = variableMap;
-        this.independentVariables = filter.independentVariables.remap(filter.variableMap, variableMap);
-    }
-
     @Override
     public boolean test(int... literals) {
         return independentVariables.containsAllLiterals(literals);
     }
 
     @Override
-    public IndependentVariablesFilter remap(VariableMap variableMap) {
-        return new IndependentVariablesFilter(this, variableMap);
+    public IndependentVariablesFilter remap(VariableMap variableMap, boolean integrateOldVariables) {
+        return new IndependentVariablesFilter(
+                variableMap, independentVariables.remap(this.variableMap, variableMap, integrateOldVariables));
     }
 }

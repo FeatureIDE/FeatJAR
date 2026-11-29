@@ -100,11 +100,11 @@ public abstract class ATWiseSampleComputation extends AComputation<BooleanAssign
         combinationSets = COMBINATION_SET.get(dependencyList);
         variableMap = combinationSets.variableMap();
 
-        initialFixedSample = INITIAL_FIXED_SAMPLE.get(dependencyList).remap(variableMap);
-        initialVariableSample = INITIAL_VARIABLE_SAMPLE.get(dependencyList).remap(variableMap);
+        initialFixedSample = INITIAL_FIXED_SAMPLE.get(dependencyList).remap(variableMap, true);
+        initialVariableSample = INITIAL_VARIABLE_SAMPLE.get(dependencyList).remap(variableMap, true);
 
-        excludeFilter = EXCLUDE_INTERACTIONS.get(dependencyList).remap(variableMap);
-        includeFilter = INCLUDE_INTERACTIONS.get(dependencyList).remap(variableMap);
+        excludeFilter = EXCLUDE_INTERACTIONS.get(dependencyList).remap(variableMap, false);
+        includeFilter = INCLUDE_INTERACTIONS.get(dependencyList).remap(variableMap, false);
 
         variableCount = variableMap.size();
 

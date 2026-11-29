@@ -143,7 +143,7 @@ public class CompactYASA extends ATWiseSampleComputation {
         BooleanAssignmentList clauseList = BOOLEAN_CLAUSE_LIST.get(dependencyList);
         BooleanAssignment assumedAssignment = ASSUMED_ASSIGNMENT.get(dependencyList);
         BooleanAssignmentList assumedClauseList = ASSUMED_CLAUSE_LIST.get(dependencyList);
-        assumedClauseList = assumedClauseList.remap(variableMap);
+        assumedClauseList = assumedClauseList.remap(variableMap, true);
 
         Duration timeout = SAT_TIMEOUT.get(dependencyList);
 

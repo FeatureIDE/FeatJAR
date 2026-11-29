@@ -31,7 +31,7 @@ public class MIGVisitorLight implements IMIGVisitor {
 
     public MIGVisitorLight(ModalImplicationGraph mig) {
         this.mig = mig;
-        this.model = new byte[mig.size];
+        this.model = new byte[mig.variableMap.size()];
         for (int l : mig.core) {
             model[Math.abs(l) - 1] = encode(l);
         }

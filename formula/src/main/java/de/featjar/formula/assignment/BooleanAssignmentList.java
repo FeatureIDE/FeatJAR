@@ -20,6 +20,7 @@
  */
 package de.featjar.formula.assignment;
 
+import de.featjar.formula.HasVariableMapping;
 import de.featjar.formula.VariableMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,7 +37,8 @@ import java.util.stream.Stream;
  * @author Sebastian Krieter
  * @author Elias Kuiter
  */
-public class BooleanAssignmentList implements IAssignmentList<BooleanAssignment>, IBooleanRepresentation {
+public class BooleanAssignmentList
+        implements IAssignmentList<BooleanAssignment>, IBooleanRepresentation, HasVariableMapping {
 
     /**
      * Compares list of clauses by the number of literals.
@@ -137,25 +139,23 @@ public class BooleanAssignmentList implements IAssignmentList<BooleanAssignment>
     }
 
     /**
-     * Changes the {@link VariableMap variable map} and calls {@link BooleanAssignment#remap(VariableMap, VariableMap, boolean)} for every assignment in this list.
-     * This does not create a copy of this list, but directly changes each assignment.
-     * A call of this method is equivalent to a call of {@link #remap(VariableMap, boolean) adapt(newVariables, false);}.
+     * {@inheritDoc}<br/><br/>
      *
-     * @param newVariables the new variable map
-     * @return this list
+     * Calls {@link BooleanAssignment#remap(VariableMap, VariableMap, boolean)} for every assignment in this list.
+     * This does not create a copy of this list, but directly changes each assignment.
      */
+    @Override
     public BooleanAssignmentList remap(VariableMap newVariables) {
         return remap(newVariables, false);
     }
 
     /**
-     * Changes the {@link VariableMap variable map} and calls {@link BooleanAssignment#remap(VariableMap, VariableMap, boolean)} for every assignment in this list.
-     * This creates a copy of this list.
+     * {@inheritDoc}<br/><br/>
      *
-     * @param newVariables the new variable map
-     * @param integrateOldVariables whether variable names from the old variable map are added to the new variable map, if missing
-     * @return the new list
+     * Calls {@link BooleanAssignment#remap(VariableMap, VariableMap, boolean)} for every assignment in this list.
+     * This does not create a copy of this list, but directly changes each assignment.
      */
+    @Override
     public BooleanAssignmentList remap(VariableMap newVariables, boolean integrateOldVariables) {
         if (variableMap == newVariables) {
             return this;

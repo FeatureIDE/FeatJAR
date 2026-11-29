@@ -36,8 +36,13 @@ public class DependenceGraphFilter implements ICombinationFilter {
         return dependenceGraph.isClique(literals);
     }
 
+    /**
+     * {@inheritDoc}<br/><br/>
+     *
+     * Return a new instance of this filter.
+     */
     @Override
-    public DependenceGraphFilter remap(VariableMap variableMap) {
-        return new DependenceGraphFilter(dependenceGraph.remap(variableMap));
+    public DependenceGraphFilter remap(VariableMap variableMap, boolean integrateOldVariables) {
+        return new DependenceGraphFilter(dependenceGraph.remap(variableMap, integrateOldVariables));
     }
 }

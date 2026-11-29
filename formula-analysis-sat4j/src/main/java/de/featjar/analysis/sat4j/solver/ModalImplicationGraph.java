@@ -20,6 +20,8 @@
  */
 package de.featjar.analysis.sat4j.solver;
 
+import de.featjar.formula.VariableMap;
+
 /**
  * Adjacency list implementation based on arrays. Intended to use for faster
  * traversion.
@@ -28,7 +30,7 @@ package de.featjar.analysis.sat4j.solver;
  */
 public class ModalImplicationGraph {
 
-    final int size;
+    final VariableMap variableMap;
 
     final int[] core;
 
@@ -46,14 +48,14 @@ public class ModalImplicationGraph {
     }
 
     public ModalImplicationGraph(
-            int size,
+            VariableMap variableMap,
             int[] core,
             int[][] strong,
             int[][] clauseIndices,
             int[] clauses,
             int[][] clauseLengthIndices,
             int[] clauseLength) {
-        this.size = size;
+        this.variableMap = variableMap;
         this.core = core;
         this.strong = strong;
         this.clauseIndices = clauseIndices;
@@ -71,6 +73,10 @@ public class ModalImplicationGraph {
     }
 
     public int size() {
-        return size;
+        return variableMap.size();
+    }
+
+    public VariableMap getVariableMap() {
+        return variableMap;
     }
 }

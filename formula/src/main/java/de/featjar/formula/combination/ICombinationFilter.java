@@ -20,13 +20,14 @@
  */
 package de.featjar.formula.combination;
 
+import de.featjar.formula.HasVariableMapping;
 import de.featjar.formula.VariableMap;
 
 /**
  *
  * @author Sebastian Krieter
  */
-public interface ICombinationFilter {
+public interface ICombinationFilter extends HasVariableMapping {
 
     static ICombinationFilter of(boolean testResult) {
         return new ICombinationFilter() {
@@ -44,12 +45,7 @@ public interface ICombinationFilter {
      */
     boolean test(int... literals);
 
-    /**
-     * {@return an instance of the filter with remapped variable indices}
-     *
-     * @param variableMap the new variableMap
-     */
-    default ICombinationFilter remap(VariableMap variableMap) {
+    default ICombinationFilter remap(VariableMap variableMap, boolean integrateOldVariables) {
         return this;
     }
 }

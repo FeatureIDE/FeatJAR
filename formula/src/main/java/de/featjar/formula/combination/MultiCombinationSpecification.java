@@ -63,11 +63,17 @@ public class MultiCombinationSpecification implements ICombinationSpecification 
         }
     }
 
+    /**
+     * {@inheritDoc}<br/><br/>
+     *
+     * Returns the same instance.
+     */
     @Override
-    public void remap(VariableMap variableMap) {
+    public MultiCombinationSpecification remap(VariableMap variableMap, boolean integrateOldVariables) {
         for (ICombinationSpecification combinationSet : combinationSets) {
-            combinationSet.remap(variableMap);
+            combinationSet.remap(variableMap, integrateOldVariables);
         }
+        return this;
     }
 
     @Override

@@ -36,7 +36,7 @@ public class MIGVisitorBitSet implements IMIGVisitor {
         for (int l : mig.core) {
             model.set(encode(l));
         }
-        addedLiterals = new ExpandableIntegerList((mig.size - mig.core.length) / 8 + 1);
+        addedLiterals = new ExpandableIntegerList((mig.variableMap.size() - mig.core.length) / 8 + 1);
     }
 
     public MIGVisitorBitSet(MIGVisitorBitSet other) {

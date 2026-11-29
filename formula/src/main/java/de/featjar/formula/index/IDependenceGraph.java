@@ -20,6 +20,7 @@
  */
 package de.featjar.formula.index;
 
+import de.featjar.formula.HasVariableMapping;
 import de.featjar.formula.VariableMap;
 
 /**
@@ -27,9 +28,19 @@ import de.featjar.formula.VariableMap;
  *
  * @author Sebastian Krieter
  */
-public interface IDependenceGraph {
+public interface IDependenceGraph extends HasVariableMapping {
+
+    int numberOfLiterals();
+
+    int numberOfVariables();
+
+    boolean isDependent(int literal1, int literal2);
 
     boolean isClique(int... literals);
 
-    IDependenceGraph remap(VariableMap newVariableMap);
+    VariableMap getVariableMap();
+
+    IDependenceGraph remap(VariableMap newVariables);
+
+    IDependenceGraph remap(VariableMap newVariableMap, boolean integrateOldVariables);
 }

@@ -20,6 +20,7 @@
  */
 package de.featjar.formula.combination;
 
+import de.featjar.formula.HasVariableMapping;
 import de.featjar.formula.VariableMap;
 import de.featjar.formula.assignment.BooleanAssignment;
 import de.featjar.formula.assignment.BooleanAssignmentList;
@@ -33,7 +34,7 @@ import java.util.function.Supplier;
 /**
  * A generic specification of a set of literal combinations.
  */
-public interface ICombinationSpecification {
+public interface ICombinationSpecification extends HasVariableMapping {
 
     public static MultiCombinationSpecification concat(ICombinationSpecification... combinationSets) {
         return new MultiCombinationSpecification(combinationSets);
@@ -75,11 +76,9 @@ public interface ICombinationSpecification {
      */
     void shuffleElements(Random random);
 
-    /**
-     * Adapts the literal IDs to a new variable map.
-     * @param variableMap the variable map
-     */
-    void remap(VariableMap variableMap);
+    default ICombinationSpecification remap(VariableMap variableMap, boolean integrateOldVariables) {
+        return this;
+    }
 
     /**
      * Applies the given consumer to each combination sequentially.

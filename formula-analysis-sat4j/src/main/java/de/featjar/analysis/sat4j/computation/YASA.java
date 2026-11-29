@@ -171,7 +171,7 @@ public class YASA extends ATWiseSampleComputation {
         BooleanAssignmentList clauseList = BOOLEAN_CLAUSE_LIST.get(dependencyList);
         BooleanAssignment assumedAssignment = ASSUMED_ASSIGNMENT.get(dependencyList);
         BooleanAssignmentList assumedClauseList = ASSUMED_CLAUSE_LIST.get(dependencyList);
-        assumedClauseList = assumedClauseList.remap(clauseList.getVariableMap());
+        assumedClauseList = assumedClauseList.remap(clauseList.getVariableMap(), true);
 
         Duration timeout = SAT_TIMEOUT.get(dependencyList);
 

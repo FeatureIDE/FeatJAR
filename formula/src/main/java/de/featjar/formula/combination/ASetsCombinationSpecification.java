@@ -94,15 +94,22 @@ public abstract class ASetsCombinationSpecification implements ICombinationSpeci
         }
     }
 
-    public void remap(VariableMap newVariableMap) {
+    /**
+     * {@inheritDoc}<br/><br/>
+     *
+     * Returns the same instance.
+     */
+    @Override
+    public ASetsCombinationSpecification remap(VariableMap newVariableMap, boolean integrateOldVariables) {
         if (variableMap == newVariableMap) {
-            return;
+            return this;
         }
         Objects.requireNonNull(newVariableMap);
         for (int[] elements : elementSets) {
-            variableMap.remap(elements, elements, newVariableMap, false);
+            variableMap.remap(elements, elements, newVariableMap, integrateOldVariables);
         }
         variableMap = newVariableMap;
+        return this;
     }
 
     public abstract void forEach(Consumer<int[]> consumer);

@@ -34,7 +34,6 @@ import de.featjar.formula.structure.predicate.ExpressionKind;
 import de.featjar.formula.structure.predicate.False;
 import de.featjar.formula.structure.predicate.Literal;
 import de.featjar.formula.structure.predicate.True;
-
 import java.util.List;
 
 /**
