@@ -43,6 +43,7 @@ public class DependenceGraph implements IDependenceGraph {
             bitSetReference[j] = new BitSet(2 * numberOfVariables + 1);
             bitSetReference[j].set(j);
         }
+        bitSetReference[numberOfVariables].clear(numberOfVariables);
     }
 
     private DependenceGraph(BitSet[] bitSetReference, VariableMap variableMap, int numberOfVariables) {
@@ -90,6 +91,17 @@ public class DependenceGraph implements IDependenceGraph {
     @Override
     public int numberOfVariables() {
         return numberOfVariables;
+    }
+
+    public int numberOfEdges() {
+        int count = 0;
+        for (int i = 0; i < bitSetReference.length; i++) {
+            count += bitSetReference[i].cardinality();
+        }
+        for (int i = 0; i < bitSetReference.length; i++) {
+            count += bitSetReference[i].get(i) ? 1 : 0;
+        }
+        return count / 2;
     }
 
     @Override
