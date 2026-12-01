@@ -27,6 +27,7 @@ import de.featjar.base.computation.IComputation;
 import de.featjar.base.computation.Progress;
 import de.featjar.base.data.Result;
 import de.featjar.formula.index.DependenceGraph;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -53,15 +54,27 @@ public class ComputeDependencyGraphFromMIG extends AComputation<DependenceGraph>
 
         DependenceGraph dependenceGraph = new DependenceGraph(mig.getVariableMap());
         int numberOfVariables = dependenceGraph.numberOfVariables();
+        int[] core = mig.getCore();
+        for (int coreLiteral : core) {
+            dependenceGraph.remove(coreLiteral, coreLiteral);
+            dependenceGraph.remove(-coreLiteral, -coreLiteral);
+        }
         for (int i = 1; i <= numberOfVariables; i++) {
+            int var1 = i;
+            if (Arrays.stream(core).map(Math::abs).anyMatch(c -> c == var1)) {
+                continue;
+            }
             for (int j = i + 1; j <= numberOfVariables; j++) {
+                int var2 = i;
+                if (Arrays.stream(core).map(Math::abs).anyMatch(c -> c == var2)) {
+                    continue;
+                }
                 dependenceGraph.add(i, j);
                 dependenceGraph.add(-i, j);
                 dependenceGraph.add(i, -j);
                 dependenceGraph.add(-i, -j);
             }
         }
-
         int[][] strongEdges = mig.getStrongEdges();
         for (int var = 1; var <= numberOfVariables; var++) {
             removeInvalidEdges(dependenceGraph, strongEdges, var);
