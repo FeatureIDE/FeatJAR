@@ -22,6 +22,7 @@ package de.featjar.base.tree;
 
 import de.featjar.base.data.Attribute;
 import de.featjar.base.data.Attributes;
+import de.featjar.base.data.Result;
 import de.featjar.base.data.ValueUtils;
 import de.featjar.base.data.Void;
 import de.featjar.base.tree.structure.ATree;
@@ -135,7 +136,19 @@ public class DataTree<T> extends ATree<IDataTree<?>> implements IDataTree<T> {
         this.value = null;
     }
 
+    public DataTree(Attribute<T> attribute, int numberOfChildren) {
+        super(numberOfChildren);
+        this.attribute = Objects.requireNonNull(attribute);
+        this.value = null;
+    }
+
     public DataTree(Attribute<T> attribute, T value) {
+        this.attribute = Objects.requireNonNull(attribute);
+        this.value = value;
+    }
+
+    public DataTree(Attribute<T> attribute, T value, int numberOfChildren) {
+        super(numberOfChildren);
         this.attribute = Objects.requireNonNull(attribute);
         this.value = value;
     }
@@ -175,12 +188,24 @@ public class DataTree<T> extends ATree<IDataTree<?>> implements IDataTree<T> {
         this.value = analysisTree.value;
     }
 
+    @Override
     public Attribute<T> getAttribute() {
         return attribute;
     }
 
+    @Override
     public Optional<T> getValue() {
         return Optional.ofNullable(value);
+    }
+
+    @Override
+    public Result<IDataTree<?>> getChild(String name) {
+        for (IDataTree<?> child : getChildren()) {
+            if (Objects.equals(name, child.getAttribute().getSimpleName())) {
+                return Result.of(child);
+            }
+        }
+        return Result.empty();
     }
 
     @Override
@@ -202,11 +227,17 @@ public class DataTree<T> extends ATree<IDataTree<?>> implements IDataTree<T> {
 
     @Override
     public String toString() {
-        return String.format(
-                "%s.%s = %s (%s)",
-                attribute.getNamespace(),
-                attribute.getSimpleName(),
-                ValueUtils.toStringValue(value),
-                attribute.getClassType());
+        StringBuilder sb = new StringBuilder();
+        sb.append(attribute.getNamespace());
+        sb.append('.');
+        sb.append(attribute.getSimpleName());
+        if (value != null) {
+            sb.append(" = ");
+            sb.append(ValueUtils.toStringValue(value));
+            sb.append(" (");
+            sb.append(attribute.getClassType());
+            sb.append(')');
+        }
+        return sb.toString();
     }
 }

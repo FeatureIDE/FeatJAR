@@ -24,7 +24,6 @@ import de.featjar.base.data.Result;
 import de.featjar.base.io.IDataTreeFormat;
 import de.featjar.base.tree.IDataTree;
 import de.featjar.base.tree.Trees;
-import de.featjar.base.tree.structure.ITree;
 import de.featjar.base.tree.visitor.PrettyTreePrinter;
 
 /**
@@ -44,12 +43,7 @@ public class DataTreeTextFormat extends ATextFormat<IDataTree<?>> implements IDa
 
     @Override
     public Result<String> serialize(IDataTree<?> dataTree) {
-        return Trees.traverse(dataTree, new PrettyTreePrinter().setToStringFunction(this::treeNodeToString));
-    }
-
-    private String treeNodeToString(ITree<?> node) {
-        IDataTree<?> dataNode = ((IDataTree<?>) node);
-        Object value = dataNode.getValue().orElse(null);
-        return dataNode.getAttribute().getSimpleName() + (value == null ? "" : ": " + String.valueOf(value));
+        return Trees.traverse(
+                dataTree, new PrettyTreePrinter().setToStringFunction(node -> ((IDataTree<?>) node).print()));
     }
 }

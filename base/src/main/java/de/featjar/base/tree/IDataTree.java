@@ -21,6 +21,7 @@
 package de.featjar.base.tree;
 
 import de.featjar.base.data.Attribute;
+import de.featjar.base.data.Result;
 import de.featjar.base.tree.structure.ITree;
 import java.util.Optional;
 
@@ -37,4 +38,19 @@ public interface IDataTree<T> extends ITree<IDataTree<?>> {
     Attribute<T> getAttribute();
 
     Optional<T> getValue();
+
+    /**
+     * {@return the child of this node with the specified attribute name, if any}
+     *
+     * @param name the simple name of the attribute
+     */
+    default Result<? extends IDataTree<?>> getChild(String name) {
+        return Result.empty();
+    }
+
+    @Override
+    default String print() {
+        Object value = getValue().orElse(null);
+        return getAttribute().getSimpleName() + (value == null ? "" : ": " + String.valueOf(value));
+    }
 }

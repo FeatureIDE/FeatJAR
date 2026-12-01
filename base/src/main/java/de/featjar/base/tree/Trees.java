@@ -26,6 +26,7 @@ import de.featjar.base.data.Void;
 import de.featjar.base.tree.structure.ITree;
 import de.featjar.base.tree.visitor.ITreeVisitor;
 import de.featjar.base.tree.visitor.ITreeVisitor.TraversalAction;
+import de.featjar.base.tree.visitor.PrettyTreePrinter;
 import de.featjar.base.tree.visitor.SimpleTreePrinter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -276,11 +277,22 @@ public class Trees {
 
     /**
      * {@return a human-readable string of the given tree}
-     * Default print method for trees, see {@link TreePrinter} for more options.
+     * Uses the {@link SimpleTreePrinter} visitor.
      * @param root the tree to print
+     * @see SimpleTreePrinter
      */
     public static String print(ITree<?> root) {
         return Trees.traverse(root, new SimpleTreePrinter()).get();
+    }
+
+    /**
+     * {@return a human-readable string of the given tree}
+     * Uses the {@link PrettyTreePrinter} visitor.
+     * @param root the tree to print
+     * @see PrettyTreePrinter
+     */
+    public static String prettyPrint(ITree<?> root) {
+        return Trees.traverse(root, new PrettyTreePrinter()).get();
     }
 
     private static class StackEntry<T> {
