@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     api 'de.featjar:formula'
+    api 'de.featjar:formula-analysis-sat4j'
     implementation 'org.jgrapht:jgrapht-core:1.5.3'
     testImplementation testFixtures('de.featjar:formula')
 }
