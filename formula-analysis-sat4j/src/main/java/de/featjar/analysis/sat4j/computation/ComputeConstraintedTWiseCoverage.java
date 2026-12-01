@@ -30,7 +30,7 @@ import de.featjar.base.computation.Computations;
 import de.featjar.base.computation.Dependency;
 import de.featjar.base.computation.IComputation;
 import de.featjar.base.data.Result;
-import de.featjar.formula.CoverageStatistic;
+import de.featjar.formula.CombinationCount;
 import de.featjar.formula.VariableMap;
 import de.featjar.formula.assignment.BooleanAssignment;
 import de.featjar.formula.assignment.BooleanAssignmentList;
@@ -132,13 +132,13 @@ public class ComputeConstraintedTWiseCoverage extends AComputeTWiseCoverage {
     @Override
     protected void process(
             ICombinationSpecification combinationSet,
-            BiConsumer<CoverageStatistic, int[]> consumer,
-            Supplier<CoverageStatistic> environmentCreator) {
+            BiConsumer<CombinationCount, int[]> consumer,
+            Supplier<CombinationCount> environmentCreator) {
         combinationSet.forEach(consumer, environmentCreator);
     }
 
     @Override
-    protected void countUncovered(int[] uncoveredInteraction, CoverageStatistic statistic) {
+    protected void countUncovered(int[] uncoveredInteraction, CombinationCount statistic) {
         if (randomSampleIndex.test(uncoveredInteraction)) {
             statistic.incNumberOfUncoveredElements();
         } else if (isCombinationInvalidMIG(uncoveredInteraction)) {

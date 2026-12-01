@@ -20,12 +20,15 @@
  */
 package de.featjar.formula.computation;
 
+import de.featjar.base.computation.Computations;
+import de.featjar.base.computation.Dependency;
 import de.featjar.base.computation.IComputation;
 import de.featjar.base.computation.Progress;
 import de.featjar.base.data.Result;
 import de.featjar.base.data.Void;
 import de.featjar.base.tree.DataTree;
 import de.featjar.base.tree.DoubleDataTree;
+import de.featjar.formula.SampleStatistics;
 import de.featjar.formula.assignment.BooleanAssignmentList;
 import de.featjar.formula.assignment.metrics.IDoubleElementFunction;
 import de.featjar.formula.assignment.metrics.ISingleElementFunction;
@@ -46,36 +49,44 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ComputeSampleMetrics extends ABooleanAssignmentListComputation<DataTree<?>> {
+public class ComputeSampleMetrics extends ABooleanAssignmentListComputation<SampleStatistics> {
+
+    public static final Dependency<Boolean> COMPUTE_DISTANCE = Dependency.newDependency(Boolean.class);
+
+    public static final Dependency<Boolean> COMPUTE_COUNT = Dependency.newDependency(Boolean.class);
 
     public ComputeSampleMetrics(IComputation<BooleanAssignmentList> booleanAssignmentList) {
-        super(booleanAssignmentList);
+        super(booleanAssignmentList, Computations.of(Boolean.TRUE), Computations.of(Boolean.TRUE));
     }
 
     @Override
-    public Result<DataTree<?>> compute(List<Object> dependencyList, Progress progress) {
+    public Result<SampleStatistics> compute(List<Object> dependencyList, Progress progress) {
         BooleanAssignmentList sample = BOOLEAN_ASSIGNMENT_LIST.get(dependencyList);
 
-        final List<DataTree<?>> stats = new ArrayList<>(3);
+        final SampleStatistics stats = new SampleStatistics(3);
 
-        stats.add(DataTree.ofValue("size", sample.size()));
+        stats.addStatistic(DataTree.ofValue("size", sample.size()));
 
-        stats.add(getSingleElementStats(sample, Arrays.asList(new NegativeCount(), new PositiveCount())));
+        if (COMPUTE_COUNT.get(dependencyList)) {
+            stats.addStatistic(getSingleElementStats(sample, Arrays.asList(new NegativeCount(), new PositiveCount())));
+        }
 
-        stats.add(getDoubleElementStats(
-                sample,
-                Arrays.asList(
-                        new CosineNegativeDistance(),
-                        new CosineZeroDistance(),
-                        new EuclideanDistance(),
-                        new HammingDistance(),
-                        new JaccardDeselectedDistance(),
-                        new OverlapDeselectedDistance(),
-                        new OverlapSelectedDistance(),
-                        new SorensenDiceDeselectedDistance(),
-                        new SorensenDiceSelectedDistance())));
+        if (COMPUTE_DISTANCE.get(dependencyList)) {
+            stats.addStatistic(getDoubleElementStats(
+                    sample,
+                    Arrays.asList(
+                            new CosineNegativeDistance(),
+                            new CosineZeroDistance(),
+                            new EuclideanDistance(),
+                            new HammingDistance(),
+                            new JaccardDeselectedDistance(),
+                            new OverlapDeselectedDistance(),
+                            new OverlapSelectedDistance(),
+                            new SorensenDiceDeselectedDistance(),
+                            new SorensenDiceSelectedDistance())));
+        }
 
-        return Result.of(DataTree.of("sample_statistics", stats));
+        return Result.of(stats);
     }
 
     public DataTree<Void> getSingleElementStats(BooleanAssignmentList sample, List<ISingleElementFunction> functions) {

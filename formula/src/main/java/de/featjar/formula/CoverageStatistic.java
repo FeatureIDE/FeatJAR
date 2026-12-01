@@ -20,118 +20,80 @@
  */
 package de.featjar.formula;
 
+import de.featjar.base.data.Attributes;
+import de.featjar.base.tree.DataTree;
+import de.featjar.base.tree.IDataTree;
+import java.util.List;
+import java.util.Objects;
+
 /**
  * Holds statistics regarding coverage of a configuration sample.
  *
  * @author Sebastian Krieter
  */
-public class CoverageStatistic {
-    private long numberOfInvalidElements;
-    private long numberOfCoveredElements;
-    private long numberOfUncoveredElements;
-    private long numberOfIgnoredElements;
+public class CoverageStatistic extends DataTree<String> {
 
-    public void setNumberOfInvalidElements(long numberOfInvalidElements) {
-        this.numberOfInvalidElements = numberOfInvalidElements;
+    public static final String INVALID = "invalid";
+    public static final String COVERD = "coverd";
+    public static final String UNCOVERD = "uncoverd";
+    public static final String IGNORED = "ignored";
+
+    private static String createSummary(long covered, long uncovered, long invalid, long ignored) {
+        return String.format(
+                "%.2f (%d / %d)",
+                (covered + uncovered != 0) ? (double) covered / (covered + uncovered) : 1.0,
+                covered,
+                covered + uncovered);
     }
 
-    public void setNumberOfCoveredElements(long numberOfCoveredElements) {
-        this.numberOfCoveredElements = numberOfCoveredElements;
-    }
-
-    public void setNumberOfUncoveredElements(long numberOfUncoveredElements) {
-        this.numberOfUncoveredElements = numberOfUncoveredElements;
-    }
-
-    public void setNumberOfIgnoredElements(long numberOfIgnoredElements) {
-        this.numberOfIgnoredElements = numberOfIgnoredElements;
-    }
-
-    public void incNumberOfInvalidElements() {
-        numberOfInvalidElements++;
-    }
-
-    public void incNumberOfCoveredElements() {
-        numberOfCoveredElements++;
-    }
-
-    public void incNumberOfUncoveredElements() {
-        numberOfUncoveredElements++;
-    }
-
-    public void incNumberOfIgnoredElements() {
-        numberOfIgnoredElements++;
+    public CoverageStatistic(String name, long covered, long uncovered, long invalid, long ignored) {
+        super(
+                Attributes.get(NAMESPACE, Objects.requireNonNull(name), String.class),
+                createSummary(covered, uncovered, invalid, ignored),
+                List.of(
+                        DataTree.ofValue(COVERD, covered),
+                        DataTree.ofValue(UNCOVERD, uncovered),
+                        DataTree.ofValue(INVALID, invalid),
+                        DataTree.ofValue(IGNORED, ignored)));
     }
 
     public long total() {
-        return numberOfInvalidElements + numberOfCoveredElements + numberOfUncoveredElements + numberOfIgnoredElements;
+        return invalid() + covered() + uncovered() + ignored();
     }
 
     public long valid() {
-        return numberOfCoveredElements + numberOfUncoveredElements;
+        return covered() + uncovered();
     }
 
     public long invalid() {
-        return numberOfInvalidElements;
+        return getChild(INVALID)
+                .mapOptional(IDataTree::getValue)
+                .map(v -> (long) v)
+                .orElse(0L);
     }
 
     public long covered() {
-        return numberOfCoveredElements;
+        return getChild(COVERD)
+                .mapOptional(IDataTree::getValue)
+                .map(v -> (long) v)
+                .orElse(0L);
     }
 
     public long uncovered() {
-        return numberOfUncoveredElements;
+        return getChild(UNCOVERD)
+                .mapOptional(IDataTree::getValue)
+                .map(v -> (long) v)
+                .orElse(0L);
     }
 
     public long ignored() {
-        return numberOfIgnoredElements;
+        return getChild(IGNORED)
+                .mapOptional(IDataTree::getValue)
+                .map(v -> (long) v)
+                .orElse(0L);
     }
 
     public double coverage() {
-        return (numberOfCoveredElements + numberOfUncoveredElements != 0)
-                ? (double) numberOfCoveredElements / (numberOfCoveredElements + numberOfUncoveredElements)
-                : 1.0;
-    }
-
-    public CoverageStatistic merge(CoverageStatistic other) {
-        numberOfInvalidElements += other.numberOfInvalidElements;
-        numberOfCoveredElements += other.numberOfCoveredElements;
-        numberOfUncoveredElements += other.numberOfUncoveredElements;
-        numberOfIgnoredElements += other.numberOfIgnoredElements;
-        return this;
-    }
-
-    public String print() {
-        long total = total();
-        int digits = total == 0 ? 1 : (int) (Math.log10(total()) + 1);
-        String format = "%" + digits + "d";
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("Interaction Coverage Statistics");
-        sb.append("\nCoverage:     ");
-        sb.append(coverage());
-        sb.append("\nInteractions: ");
-        sb.append(total);
-        sb.append("\n ");
-        sb.append(Character.toChars(0x251c));
-        sb.append(Character.toChars(0x2500));
-        sb.append("Covered:   ");
-        sb.append(String.format(format, numberOfCoveredElements));
-        sb.append("\n ");
-        sb.append(Character.toChars(0x251c));
-        sb.append(Character.toChars(0x2500));
-        sb.append("Uncovered: ");
-        sb.append(String.format(format, numberOfUncoveredElements));
-        sb.append("\n ");
-        sb.append(Character.toChars(0x251c));
-        sb.append(Character.toChars(0x2500));
-        sb.append("Ignored:   ");
-        sb.append(String.format(format, numberOfInvalidElements));
-        sb.append("\n ");
-        sb.append(Character.toChars(0x2514));
-        sb.append(Character.toChars(0x2500));
-        sb.append("Invalid:   ");
-        sb.append(String.format(format, numberOfIgnoredElements));
-        return sb.toString();
+        return (covered() + uncovered() != 0) ? (double) covered() / (covered() + uncovered()) : 1.0;
     }
 }

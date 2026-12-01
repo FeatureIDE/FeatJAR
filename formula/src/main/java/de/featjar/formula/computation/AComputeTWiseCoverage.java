@@ -28,6 +28,7 @@ import de.featjar.base.computation.IComputation;
 import de.featjar.base.computation.Progress;
 import de.featjar.base.data.IntegerList;
 import de.featjar.base.data.Result;
+import de.featjar.formula.CombinationCount;
 import de.featjar.formula.CoverageStatistic;
 import de.featjar.formula.VariableMap;
 import de.featjar.formula.assignment.BooleanAssignmentList;
@@ -72,7 +73,7 @@ public abstract class AComputeTWiseCoverage extends AComputation<CoverageStatist
         super(other);
     }
 
-    protected ArrayList<CoverageStatistic> statisticList = new ArrayList<>();
+    protected ArrayList<CombinationCount> statisticList = new ArrayList<>();
     protected ICombinationSpecification combinationSet;
     protected IntegerList tValues;
     protected ICombinationFilter excludeFilter;
@@ -138,11 +139,17 @@ public abstract class AComputeTWiseCoverage extends AComputation<CoverageStatist
                 },
                 this::createStatistic);
         return Result.ofOptional(statisticList.stream() //
-                .reduce((s1, s2) -> s1.merge(s2)));
+                .reduce((s1, s2) -> s1.merge(s2))
+                .map(coverageStatistic -> new CoverageStatistic(
+                        combinationSet.maxT() + "-wise coverage",
+                        coverageStatistic.covered(),
+                        coverageStatistic.uncovered(),
+                        coverageStatistic.invalid(),
+                        coverageStatistic.ignored())));
     }
 
-    protected CoverageStatistic createStatistic() {
-        CoverageStatistic env = new CoverageStatistic();
+    protected CombinationCount createStatistic() {
+        CombinationCount env = new CombinationCount();
         synchronized (statisticList) {
             statisticList.add(env);
         }
@@ -151,10 +158,10 @@ public abstract class AComputeTWiseCoverage extends AComputation<CoverageStatist
 
     protected void process(
             ICombinationSpecification combinationSet,
-            BiConsumer<CoverageStatistic, int[]> consumer,
-            Supplier<CoverageStatistic> environmentCreator) {
+            BiConsumer<CombinationCount, int[]> consumer,
+            Supplier<CombinationCount> environmentCreator) {
         combinationSet.forEachParallel(consumer, environmentCreator);
     }
 
-    protected abstract void countUncovered(int[] uncoveredInteraction, CoverageStatistic statistic);
+    protected abstract void countUncovered(int[] uncoveredInteraction, CombinationCount statistic);
 }

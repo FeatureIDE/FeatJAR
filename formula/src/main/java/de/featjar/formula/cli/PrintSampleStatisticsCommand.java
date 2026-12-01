@@ -63,7 +63,8 @@ public class PrintSampleStatisticsCommand extends ACommand {
         Result<DataTree<?>> result = input.map(BooleanAssignmentGroups::getMergedGroups)
                 .toComputation()
                 .map(ComputeSampleMetrics::new)
-                .computeResult();
+                .computeResult()
+                .map(s -> s);
         return writeResult(optionParser, result, optionParser.get(OUTPUT_FORMAT));
     }
 }

@@ -23,7 +23,7 @@ package de.featjar.formula.computation;
 import de.featjar.base.computation.Computations;
 import de.featjar.base.computation.Dependency;
 import de.featjar.base.computation.IComputation;
-import de.featjar.formula.CoverageStatistic;
+import de.featjar.formula.CombinationCount;
 import de.featjar.formula.VariableMap;
 import de.featjar.formula.assignment.BooleanAssignmentList;
 import de.featjar.formula.index.SampleBitIndex;
@@ -74,7 +74,7 @@ public class ComputeRelativeTWiseCoverage extends AComputeTWiseCoverage {
     }
 
     @Override
-    protected void countUncovered(int[] uncoveredInteraction, CoverageStatistic statistic) {
+    protected void countUncovered(int[] uncoveredInteraction, CombinationCount statistic) {
         if (referenceIndex.test(uncoveredInteraction)) {
             statistic.incNumberOfUncoveredElements();
         } else {

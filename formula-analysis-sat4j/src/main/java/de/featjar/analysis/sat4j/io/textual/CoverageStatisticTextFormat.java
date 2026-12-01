@@ -81,6 +81,40 @@ public class CoverageStatisticTextFormat implements IFormat<CoverageStatistic> {
                         : countOnly
                                 ? statistic.covered() + "\n" + statistic.uncovered() + "\n" + statistic.invalid() + "\n"
                                         + statistic.ignored()
-                                : statistic.print());
+                                : prettyPrint(statistic));
+    }
+
+    public String prettyPrint(CoverageStatistic statistic) {
+        long total = statistic.total();
+        int digits = total == 0 ? 1 : (int) (Math.log10(total) + 1);
+        String format = "%" + digits + "d";
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Interaction Coverage Statistics");
+        sb.append("\nCoverage:     ");
+        sb.append(statistic.coverage());
+        sb.append("\nInteractions: ");
+        sb.append(total);
+        sb.append("\n ");
+        sb.append(Character.toChars(0x251c));
+        sb.append(Character.toChars(0x2500));
+        sb.append("Covered:   ");
+        sb.append(String.format(format, statistic.covered()));
+        sb.append("\n ");
+        sb.append(Character.toChars(0x251c));
+        sb.append(Character.toChars(0x2500));
+        sb.append("Uncovered: ");
+        sb.append(String.format(format, statistic.uncovered()));
+        sb.append("\n ");
+        sb.append(Character.toChars(0x251c));
+        sb.append(Character.toChars(0x2500));
+        sb.append("Ignored:   ");
+        sb.append(String.format(format, statistic.invalid()));
+        sb.append("\n ");
+        sb.append(Character.toChars(0x2514));
+        sb.append(Character.toChars(0x2500));
+        sb.append("Invalid:   ");
+        sb.append(String.format(format, statistic.ignored()));
+        return sb.toString();
     }
 }

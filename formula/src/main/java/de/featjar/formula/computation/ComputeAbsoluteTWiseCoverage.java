@@ -21,7 +21,7 @@
 package de.featjar.formula.computation;
 
 import de.featjar.base.computation.IComputation;
-import de.featjar.formula.CoverageStatistic;
+import de.featjar.formula.CombinationCount;
 import de.featjar.formula.assignment.BooleanAssignmentList;
 
 /**
@@ -40,7 +40,7 @@ public class ComputeAbsoluteTWiseCoverage extends AComputeTWiseCoverage {
     }
 
     @Override
-    protected void countUncovered(int[] uncoveredInteraction, CoverageStatistic statistic) {
+    protected void countUncovered(int[] uncoveredInteraction, CombinationCount statistic) {
         statistic.incNumberOfUncoveredElements();
     }
 }

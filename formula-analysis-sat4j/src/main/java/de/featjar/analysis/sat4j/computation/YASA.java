@@ -107,6 +107,7 @@ public class YASA extends ATWiseSampleComputation {
      * The internal SAT timeout. No timeout per default.
      */
     public static final Dependency<Duration> SAT_TIMEOUT = Dependency.newDependency(Duration.class);
+
     /**
      * The MIG to use. Will be computed if none is provided.
      */
