@@ -21,6 +21,7 @@
 package de.featjar.base.tree.visitor;
 
 import de.featjar.base.tree.structure.ITree;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,6 +32,29 @@ import java.util.List;
  * @author Sebastian Krieter
  */
 public class PrettyTreePrinter extends SimpleTreePrinter {
+
+    private final ArrayList<Integer> nodeCount = new ArrayList<>();
+
+    @Override
+    public void reset() {
+        nodeCount.clear();
+        super.reset();
+    }
+
+    @Override
+    public TraversalAction lastVisit(List<ITree<?>> path) {
+        nodeCount.removeLast();
+        if (!nodeCount.isEmpty()) {
+            nodeCount.add(nodeCount.removeLast() + 1);
+        }
+        return super.lastVisit(path);
+    }
+
+    @Override
+    public TraversalAction firstVisit(List<ITree<?>> path) {
+        nodeCount.add(1);
+        return super.firstVisit(path);
+    }
 
     @Override
     protected String printIndentation(List<ITree<?>> path) {
@@ -46,6 +70,6 @@ public class PrettyTreePrinter extends SimpleTreePrinter {
     }
 
     private boolean isLastChild(List<ITree<?>> path, int i) {
-        return i == 0 || path.get(i - 1).getLastChild().orElse(null) == path.get(i);
+        return i == 0 || path.get(i - 1).getChildrenCount() == nodeCount.get(i - 1);
     }
 }
