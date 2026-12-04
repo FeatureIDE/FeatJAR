@@ -21,11 +21,11 @@
 package de.featjar.feature.model.io.uvl;
 
 import de.featjar.base.data.Attributes;
+import de.featjar.base.data.Name;
 import de.featjar.base.data.Range;
 import de.featjar.base.data.Result;
 import de.featjar.base.io.format.ParseException;
 import de.featjar.feature.model.FeatureModel;
-import de.featjar.feature.model.FeatureModelAttributes;
 import de.featjar.feature.model.IFeature;
 import de.featjar.feature.model.IFeatureModel;
 import de.featjar.feature.model.IFeatureTree;
@@ -177,26 +177,10 @@ public class UVLFeatureModelToFeatureTree {
         feature.mutate().setAbstract(getAttributeValue(uvlFeature, "abstract", Boolean.FALSE));
         Map<String, Attribute<?>> attributes = uvlFeature.getAttributes();
         for (Entry<String, Attribute<?>> entry : attributes.entrySet()) {
-            String uvlAttributeName = entry.getValue().getName();
+            Name uvlAttributeName =
+                    AUVLFormat.desanitizeAttributeName(entry.getValue().getName());
             Object uvlAttributeValue = Objects.requireNonNull(entry.getValue().getValue());
-
-            de.featjar.base.data.Attribute<? extends Object> attribute;
-            if (FeatureModelAttributes.ABSTRACT.getSimpleName().equals(uvlAttributeName)) {
-                attribute = FeatureModelAttributes.ABSTRACT;
-            } else if (FeatureModelAttributes.HIDDEN.getSimpleName().equals(uvlAttributeName)) {
-                attribute = FeatureModelAttributes.HIDDEN;
-            } else {
-                uvlAttributeName =
-                        uvlAttributeName.replaceAll("(?<!_)_(?!_)", ".").replaceAll("_(_+)", "$1");
-                int nameSpaceSeparatorIndex = uvlAttributeName.lastIndexOf('.');
-                attribute = (nameSpaceSeparatorIndex < 0)
-                        ? Attributes.get(uvlAttributeName, uvlAttributeValue.getClass())
-                        : Attributes.get(
-                                uvlAttributeName.substring(0, nameSpaceSeparatorIndex),
-                                uvlAttributeName.substring(nameSpaceSeparatorIndex + 1),
-                                uvlAttributeValue.getClass());
-            }
-            setAttribute(feature, attribute, uvlAttributeValue);
+            setAttribute(feature, Attributes.get(uvlAttributeName, uvlAttributeValue.getClass()), uvlAttributeValue);
         }
         feature.mutate().setType(getFeatureType(uvlFeature));
         return feature;

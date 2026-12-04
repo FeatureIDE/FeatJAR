@@ -53,7 +53,7 @@ public class UVLFormulaFormat extends AUVLFormat<IFormula> implements IFormulaFo
     /**
      * Attribute for marking an artificial root.
      */
-    public static final Attribute<Boolean> PSEUDO_ROOT_ATTRIBUTE = Attributes.get("pseudo_root", Boolean.class);
+    public static final Attribute<Boolean> PSEUDO_ROOT_ATTRIBUTE = Attributes.get("auxiliary", Boolean.class);
 
     public static final String ID = UVLFormulaFormat.class.getCanonicalName();
 

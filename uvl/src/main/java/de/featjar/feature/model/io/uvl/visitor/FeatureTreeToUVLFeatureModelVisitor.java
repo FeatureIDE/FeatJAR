@@ -35,6 +35,7 @@ import de.featjar.feature.model.FeatureModelAttributes;
 import de.featjar.feature.model.FeatureTree;
 import de.featjar.feature.model.IFeature;
 import de.featjar.feature.model.IFeatureTree;
+import de.featjar.feature.model.io.uvl.AUVLFormat;
 import de.vill.model.Attribute;
 import de.vill.model.Cardinality;
 import de.vill.model.Feature;
@@ -59,17 +60,12 @@ public class FeatureTreeToUVLFeatureModelVisitor implements ITreeVisitor<IFeatur
         return uvlFeature;
     }
 
-    public static Attribute<?> setAttribute(Feature uvlFeature, Name name, Object value) {
-        return setAttribute(uvlFeature, name.getNamespace(), name.getName(), value);
+    public static Attribute<?> setAttribute(Feature uvlFeature, String name, Object value) {
+        return setAttribute(uvlFeature, new Name(name), value);
     }
 
-    public static Attribute<?> setAttribute(Feature uvlFeature, String nameSpace, String name, Object value) {
-        if (name.indexOf('.') >= 0) {
-            throw new IllegalArgumentException("Invalid character '.' in attribute name");
-        }
-        String combinedName = nameSpace == null || nameSpace.equals(Name.DEFAULT_NAMESPACE)
-                ? name
-                : nameSpace.replaceAll("_+", "_$0").replace(".", "_") + "_" + name.replaceAll("_+", "_$0");
+    public static Attribute<?> setAttribute(Feature uvlFeature, Name name, Object value) {
+        String combinedName = AUVLFormat.sanitizeAttributeName(name);
         return uvlFeature.getAttributes().put(combinedName, new Attribute<>(combinedName, value, uvlFeature));
     }
 
@@ -137,11 +133,11 @@ public class FeatureTreeToUVLFeatureModelVisitor implements ITreeVisitor<IFeatur
                     .forEach(entry -> {
                         if (entry.getKey().equals(FeatureModelAttributes.ABSTRACT)) {
                             if (entry.getValue() == Boolean.TRUE) {
-                                setAttribute(uvlFeature, null, "abstract", Boolean.TRUE);
+                                setAttribute(uvlFeature, "abstract", Boolean.TRUE);
                             }
                         } else if (entry.getKey().equals(FeatureModelAttributes.HIDDEN)) {
                             if (entry.getValue() == Boolean.TRUE) {
-                                setAttribute(uvlFeature, null, "hidden", Boolean.TRUE);
+                                setAttribute(uvlFeature, "hidden", Boolean.TRUE);
                             }
                         } else {
                             setAttribute(uvlFeature, entry.getKey().getName(), entry.getValue());

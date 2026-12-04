@@ -20,6 +20,7 @@
  */
 package de.featjar.feature.model.io.uvl;
 
+import de.featjar.base.data.Name;
 import de.featjar.base.io.format.IFormat;
 import de.featjar.base.io.input.AInputMapper;
 import de.vill.main.UVLModelFactory;
@@ -45,5 +46,27 @@ public abstract class AUVLFormat<T> implements IFormat<T> {
 
     protected static FeatureModel parseUVLModel(AInputMapper inputMapper) {
         return new UVLModelFactory().parse(inputMapper.get().text());
+    }
+
+    public static String sanitizeAttributeName(Name attributeName) {
+        String name = attributeName.getName();
+        String nameSpace = attributeName.getNamespace();
+        if (name.indexOf('.') >= 0) {
+            throw new IllegalArgumentException("Invalid character '.' in attribute name");
+        }
+        return (nameSpace == null || nameSpace.equals(Name.DEFAULT_NAMESPACE)
+                        ? ""
+                        : nameSpace.replaceAll("_+", "_$0").replace(".", "_") + "_")
+                + name.replaceAll("_+", "_$0");
+    }
+
+    public static Name desanitizeAttributeName(String sanitizedName) {
+        String fullQualifiedName = sanitizedName.replaceAll("(?<!_)_(?!_)", ".").replaceAll("_(_+)", "$1");
+        int nameSpaceSeparatorIndex = fullQualifiedName.lastIndexOf('.');
+        return (nameSpaceSeparatorIndex < 0)
+                ? new Name(Name.DEFAULT_NAMESPACE, fullQualifiedName)
+                : new Name(
+                        sanitizedName.substring(0, nameSpaceSeparatorIndex),
+                        sanitizedName.substring(nameSpaceSeparatorIndex + 1));
     }
 }
