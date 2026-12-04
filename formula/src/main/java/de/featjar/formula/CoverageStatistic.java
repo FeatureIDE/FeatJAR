@@ -23,6 +23,8 @@ package de.featjar.formula;
 import de.featjar.base.data.Attributes;
 import de.featjar.base.tree.DataTree;
 import de.featjar.base.tree.IDataTree;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,9 +41,12 @@ public class CoverageStatistic extends DataTree<String> {
     public static final String IGNORED = "ignored";
 
     private static String createSummary(long covered, long uncovered, long invalid, long ignored) {
+        DecimalFormat df = new DecimalFormat("#.###");
+        df.setRoundingMode(RoundingMode.DOWN);
+        df.setMinimumFractionDigits(3);
         return String.format(
-                "%.2f (%d / %d)",
-                (covered + uncovered != 0) ? (double) covered / (covered + uncovered) : 1.0,
+                "%s (%d / %d)",
+                df.format((covered + uncovered != 0) ? (double) covered / (covered + uncovered) : 1.0),
                 covered,
                 covered + uncovered);
     }
