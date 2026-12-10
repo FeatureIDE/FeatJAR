@@ -8,6 +8,7 @@
     <point id="de.featjar.base.io.DataTreeFormats" priority="50">
         <extension id="de.featjar.base.io.csv.DataTreeCSVFormat" />
         <extension id="de.featjar.base.io.text.DataTreeTextFormat" />
+        <extension id="de.featjar.base.io.text.DataTreeCollapsedTextFormat" />
     </point>
     <point id="de.featjar.base.shell.VariableTypes" priority="30" >
         <extension id="de.featjar.base.shell.type.PathType" />
