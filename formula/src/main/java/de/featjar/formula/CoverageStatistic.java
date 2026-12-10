@@ -126,12 +126,12 @@ public class CoverageStatistic {
         sb.append(Character.toChars(0x251c));
         sb.append(Character.toChars(0x2500));
         sb.append("Ignored:   ");
-        sb.append(String.format(format, numberOfInvalidElements));
+        sb.append(String.format(format, numberOfIgnoredElements));
         sb.append("\n ");
         sb.append(Character.toChars(0x2514));
         sb.append(Character.toChars(0x2500));
         sb.append("Invalid:   ");
-        sb.append(String.format(format, numberOfIgnoredElements));
+        sb.append(String.format(format, numberOfInvalidElements));
         return sb.toString();
     }
 }
