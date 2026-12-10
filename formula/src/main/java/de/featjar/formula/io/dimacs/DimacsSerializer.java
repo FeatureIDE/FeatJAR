@@ -74,8 +74,10 @@ public class DimacsSerializer {
             final StringBuilder sb, Function<C, int[]> serializer, final List<C> clauseList) {
         for (final C clause : clauseList) {
             for (final int l : serializer.apply(clause)) {
-                sb.append(l);
-                sb.append(' ');
+                if (l != 0) {
+                    sb.append(l);
+                    sb.append(' ');
+                }
             }
             sb.append(CLAUSE_END);
             sb.append(System.lineSeparator());
