@@ -48,7 +48,7 @@ public class DimacsParser {
     private static final Pattern groupPattern =
             Pattern.compile("\\A" + DimacsSerializer.COMMENT + "\\s+" + DimacsSerializer.GROUP + "\\s+(\\d+)\\s*\\Z");
     private static final Pattern clauseLinePattern =
-            Pattern.compile("\\A((-?\\d+\\s+)*)" + DimacsSerializer.CLAUSE_END + "\\s*\\Z");
+            Pattern.compile("\\A((?:-?\\d+\\s+)*+)" + DimacsSerializer.CLAUSE_END + "\\s*\\Z");
     private static final Pattern problemPattern = Pattern.compile(
             "\\A\\s*" + DimacsSerializer.PROBLEM + "\\s+" + DimacsSerializer.TYPE + "\\s+(\\d+)\\s+(\\d+)");
 
@@ -292,8 +292,9 @@ public class DimacsParser {
         } else {
             if (unparsableVariablePattern.matcher(line).matches()) {
                 FeatJAR.log()
-                        .warning("Line " + nonEmptyLineIterator.getLineCount()
-                                + ": Seems to be a variable declaration, but is unparsable.");
+                        .warning(
+                                "Line %d: Seems to be a variable declaration, but is unparsable.",
+                                nonEmptyLineIterator.getLineCount());
             }
             return false;
         }
@@ -333,10 +334,10 @@ public class DimacsParser {
             try {
                 index = Integer.parseInt(token);
             } catch (final NumberFormatException e) {
-                throw new ParseException("Illegal literal", nonEmptyLineIterator.getLineCount());
+                throw new ParseException("Illegal literal: " + token, nonEmptyLineIterator.getLineCount());
             }
             if (index == 0) {
-                throw new ParseException("Illegal literal", nonEmptyLineIterator.getLineCount());
+                throw new ParseException("Illegal literal: 0", nonEmptyLineIterator.getLineCount());
             }
             final int key = Math.abs(index);
             if (!indexVariables.has(key)) {
