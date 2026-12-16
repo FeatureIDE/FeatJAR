@@ -98,16 +98,16 @@ public interface Log {
             case ERROR:
                 Exception exception = problem.getException();
                 if (exception == null) {
-                    error(problem::getMessage);
+                    error(problem::print);
                 } else {
                     error(exception);
                 }
                 break;
             case WARNING:
-                warning(problem::getMessage);
+                warning(problem::print);
                 break;
             case INFO:
-                info(problem::getMessage);
+                info(problem::print);
                 break;
             default:
                 break;
@@ -127,7 +127,7 @@ public interface Log {
                 break;
             case WARNING:
             case INFO:
-                println(problem::getMessage, verbosity, true);
+                println(problem::print, verbosity, true);
                 break;
             default:
                 break;

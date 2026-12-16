@@ -79,6 +79,13 @@ public class ParseProblem extends Problem {
         return lineNumber;
     }
 
+    /**
+     * {@return prints the location and message of this problem}
+     */
+    public String print() {
+        return "L." + getLineNumber() + ": " + getMessage();
+    }
+
     @Override
     public String toString() {
         return severity + ": L." + lineNumber + ": " + getMessage();

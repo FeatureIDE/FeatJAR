@@ -112,7 +112,7 @@ public class Problem {
         if (!problems.isEmpty()) {
             StringBuilder sb = new StringBuilder();
             for (Problem problem : problems) {
-                sb.append(problem.getMessage());
+                sb.append(problem.print());
                 sb.append('\n');
                 Exception exception = problem.getException();
                 if (exception != null) {
@@ -188,6 +188,13 @@ public class Problem {
     public String getMessage() {
         return Optional.ofNullable(exception.getMessage())
                 .orElse(exception.getClass().getSimpleName());
+    }
+
+    /**
+     * {@return prints the message of this problem}
+     */
+    public String print() {
+        return getMessage();
     }
 
     /**

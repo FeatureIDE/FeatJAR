@@ -26,7 +26,6 @@ import de.featjar.base.io.IO;
 import de.featjar.base.io.IOMapperOptions;
 import de.featjar.base.io.format.IFormat;
 import de.featjar.base.io.format.IFormatSupplier;
-import de.featjar.base.log.Log.Verbosity;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -82,8 +81,8 @@ public abstract class ACommand implements ICommand {
     }
 
     protected final <T> int writeResult(OptionParser optionParser, Result<T> result, IFormat<T> ouputFormat) {
+        FeatJAR.log().problems(result);
         if (result.isEmpty()) {
-            FeatJAR.log().problems(result, Verbosity.ERROR);
             return FeatJAR.ERROR_COMPUTING_RESULT;
         }
         return writeObject(optionParser, result.get(), ouputFormat);
