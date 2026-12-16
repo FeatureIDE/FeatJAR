@@ -20,11 +20,15 @@
  */
 package de.featjar.feature.model.io.uvl;
 
+import de.featjar.base.data.Attribute;
 import de.featjar.base.data.Name;
 import de.featjar.base.io.format.IFormat;
 import de.featjar.base.io.input.AInputMapper;
+import de.featjar.feature.model.FeatureModelAttributes;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Abstract format for UVL files.
@@ -33,6 +37,66 @@ import de.vill.model.FeatureModel;
  * @author Andreas Gerasimow
  */
 public abstract class AUVLFormat<T> implements IFormat<T> {
+
+    private static final String ABSTRACT = "abstract";
+    private static final String HIDDEN = "hidden";
+    private static final String AUXILIARY_ROOT = "auxiliary";
+
+    public static Optional<String> getCommonUVLAttributeName(Name attributeName) {
+        if (Objects.equals(attributeName, FeatureModelAttributes.ABSTRACT.getName())) {
+            return Optional.of(ABSTRACT);
+        }
+        if (Objects.equals(attributeName, FeatureModelAttributes.HIDDEN.getName())) {
+            return Optional.of(HIDDEN);
+        }
+        if (Objects.equals(attributeName, FeatureModelAttributes.AUXILIARY_ROOT.getName())) {
+            return Optional.of(AUXILIARY_ROOT);
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<Attribute<?>> detectCommonUVLAttribute(String attributeName) {
+        if (Objects.equals(attributeName, ABSTRACT)) {
+            return Optional.of(FeatureModelAttributes.ABSTRACT);
+        }
+        if (Objects.equals(attributeName, HIDDEN)) {
+            return Optional.of(FeatureModelAttributes.HIDDEN);
+        }
+        if (Objects.equals(attributeName, AUXILIARY_ROOT)) {
+            return Optional.of(FeatureModelAttributes.AUXILIARY_ROOT);
+        }
+        return Optional.empty();
+    }
+
+    public static String sanitizeAttributeName(Name attributeName) {
+        String name = attributeName.getName();
+        String nameSpace = attributeName.getNamespace();
+
+        if (name.indexOf('.') >= 0) {
+            throw new IllegalArgumentException("Invalid character '.' in attribute name");
+        }
+
+        return ((nameSpace == null || nameSpace.equals(FeatureModelAttributes.ATTRIBUTE_NAMESPACE))
+                        ? ""
+                        : nameSpace.replaceAll("_+", "_$0").replace(".", "_") + "_")
+                + name.replaceAll("_+", "_$0");
+    }
+
+    public static Name desanitizeAttributeName(String sanitizedName) {
+        String fullQualifiedName = sanitizedName.replaceAll("(?<!_)_(?!_)", ".").replaceAll("_(_+)", "$1");
+        int nameSpaceSeparatorIndex = fullQualifiedName.lastIndexOf('.');
+        if (nameSpaceSeparatorIndex >= 0) {
+            return new Name(
+                    sanitizedName.substring(0, nameSpaceSeparatorIndex),
+                    sanitizedName.substring(nameSpaceSeparatorIndex + 1));
+        }
+
+        return (nameSpaceSeparatorIndex < 0)
+                ? new Name(FeatureModelAttributes.ATTRIBUTE_NAMESPACE, fullQualifiedName)
+                : new Name(
+                        sanitizedName.substring(0, nameSpaceSeparatorIndex),
+                        sanitizedName.substring(nameSpaceSeparatorIndex + 1));
+    }
 
     @Override
     public String getFileExtension() {
@@ -46,27 +110,5 @@ public abstract class AUVLFormat<T> implements IFormat<T> {
 
     protected static FeatureModel parseUVLModel(AInputMapper inputMapper) {
         return new UVLModelFactory().parse(inputMapper.get().text());
-    }
-
-    public static String sanitizeAttributeName(Name attributeName) {
-        String name = attributeName.getName();
-        String nameSpace = attributeName.getNamespace();
-        if (name.indexOf('.') >= 0) {
-            throw new IllegalArgumentException("Invalid character '.' in attribute name");
-        }
-        return (nameSpace == null || nameSpace.equals(Name.DEFAULT_NAMESPACE)
-                        ? ""
-                        : nameSpace.replaceAll("_+", "_$0").replace(".", "_") + "_")
-                + name.replaceAll("_+", "_$0");
-    }
-
-    public static Name desanitizeAttributeName(String sanitizedName) {
-        String fullQualifiedName = sanitizedName.replaceAll("(?<!_)_(?!_)", ".").replaceAll("_(_+)", "$1");
-        int nameSpaceSeparatorIndex = fullQualifiedName.lastIndexOf('.');
-        return (nameSpaceSeparatorIndex < 0)
-                ? new Name(Name.DEFAULT_NAMESPACE, fullQualifiedName)
-                : new Name(
-                        sanitizedName.substring(0, nameSpaceSeparatorIndex),
-                        sanitizedName.substring(nameSpaceSeparatorIndex + 1));
     }
 }

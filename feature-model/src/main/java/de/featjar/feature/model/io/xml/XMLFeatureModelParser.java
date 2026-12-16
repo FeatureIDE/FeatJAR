@@ -20,19 +20,21 @@
  */
 package de.featjar.feature.model.io.xml;
 
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ATTRIBUTE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.COMMENT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.COMMENTS;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.CONSTRAINTS;
-import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DATA_TYPE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DESCRIPTION;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.EXT_FEATURE_MODEL;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.FEATURE_MODEL;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.KEY;
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.NAME;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.NAMESPACE_TAG;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.PROPERTIES;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.PROPERTY;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.STRUCT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.TAGS;
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.TYPE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.VALUE;
 
 import de.featjar.base.FeatJAR;
@@ -43,6 +45,7 @@ import de.featjar.base.data.Sets;
 import de.featjar.base.data.identifier.Identifiers;
 import de.featjar.base.io.format.ParseException;
 import de.featjar.feature.model.FeatureModel;
+import de.featjar.feature.model.FeatureModelAttributes;
 import de.featjar.feature.model.IConstraint;
 import de.featjar.feature.model.IFeature;
 import de.featjar.feature.model.IFeatureModel;
@@ -57,6 +60,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 /**
@@ -145,8 +149,11 @@ public class XMLFeatureModelParser extends AXMLFeatureModelParser<IFeatureModel,
             case PROPERTY:
                 parseProperty(feature.getFeature(), e);
                 break;
+            case ATTRIBUTE:
+                parseAttributes(feature.getFeature(), e);
+                break;
             default:
-                FeatJAR.log().warning("Unkown node name %s", nodeName);
+                addParseProblem("Unkown node name " + nodeName, e, Problem.Severity.WARNING);
         }
     }
 
@@ -165,11 +172,15 @@ public class XMLFeatureModelParser extends AXMLFeatureModelParser<IFeatureModel,
             case PROPERTY:
                 parseProperty(constraint, e);
                 break;
+            case ATTRIBUTE:
+                parseAttributes(constraint, e);
+                break;
             case TAGS:
                 constraint.mutate().setTags(getTags(e));
                 break;
             default:
-                FeatJAR.log().warning("Unkown node name %s", nodeName);
+                addParseProblem("Unkown node name " + nodeName, e, Problem.Severity.WARNING);
+                break;
         }
     }
 
@@ -201,17 +212,48 @@ public class XMLFeatureModelParser extends AXMLFeatureModelParser<IFeatureModel,
 
     protected void parseProperty(IFeatureModelElement featureModelElement, Element e) throws ParseException {
         if (!e.hasAttribute(KEY)) {
-            addParseProblem("Missing required attributes " + KEY, e, Problem.Severity.WARNING);
+            addParseProblem("Missing required attribute " + KEY, e, Problem.Severity.WARNING);
         } else if (!e.hasAttribute(VALUE)) {
-            addParseProblem("Missing required attributes: " + VALUE, e, Problem.Severity.WARNING);
+            addParseProblem("Missing required attribute " + VALUE, e, Problem.Severity.WARNING);
         } else {
-            String typeString = e.hasAttribute(DATA_TYPE) ? e.getAttribute(DATA_TYPE) : "string";
+            addParseProblem("Ignoring property " + e.getAttribute(KEY), e, Problem.Severity.WARNING);
+        }
+    }
+
+    protected void parseAttributes(IFeatureModelElement featureModelElement, Element e) throws ParseException {
+        if (!e.hasAttribute(NAME)) {
+            addParseProblem("Missing required attribute " + NAME, e, Problem.Severity.WARNING);
+        } else {
+            String typeString = e.hasAttribute(TYPE) ? e.getAttribute(TYPE) : "string";
             final Name name = new Name(
-                    e.hasAttribute(NAMESPACE_TAG) ? e.getAttribute(NAMESPACE_TAG) : Name.DEFAULT_NAMESPACE,
-                    e.getAttribute(KEY));
-            final String valueString = e.getAttribute(VALUE);
-            parseProblems.addAll(
-                    AttributeIO.parseAndSetAttributeValue(featureModelElement, name, typeString, valueString));
+                    e.hasAttribute(NAMESPACE_TAG)
+                            ? e.getAttribute(NAMESPACE_TAG)
+                            : FeatureModelAttributes.ATTRIBUTE_NAMESPACE,
+                    e.getAttribute(NAME));
+            if (!e.hasAttribute(VALUE)) {
+                addParseProblem("Ignoring attribute without value: " + name.getFullName(), e, Problem.Severity.WARNING);
+            } else {
+                try {
+                    AttributeIO.parseAndSetAttributeValue(featureModelElement, name, typeString, e.getAttribute(VALUE));
+                } catch (ParseException exception) {
+                    addParseProblem(exception.getMessage(), e, Problem.Severity.WARNING);
+                }
+            }
+
+            NamedNodeMap attributes = e.getAttributes();
+            for (int i = 0; i < attributes.getLength(); i++) {
+                String localName = attributes.item(i).getNodeName();
+                if (!NAME.equals(localName)
+                        && !TYPE.equals(localName)
+                        && !NAMESPACE_TAG.equals(localName)
+                        && !VALUE.equals(localName)) {
+                    addParseProblem(
+                            "Ignoring unknown attribute " + localName + " for " + name.getFullName(),
+                            e,
+                            Problem.Severity.WARNING);
+                }
+            }
+            attributes.getLength();
         }
     }
 
@@ -221,6 +263,9 @@ public class XMLFeatureModelParser extends AXMLFeatureModelParser<IFeatureModel,
             switch (nodeName) {
                 case PROPERTY:
                     parseProperty(featureModel, propertyElement);
+                    break;
+                case ATTRIBUTE:
+                    parseAttributes(featureModel, propertyElement);
                     break;
                 default:
                     FeatJAR.log().warning("Unkown node name %s", nodeName);

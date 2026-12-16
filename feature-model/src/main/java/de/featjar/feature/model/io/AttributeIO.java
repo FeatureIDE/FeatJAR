@@ -34,9 +34,10 @@ import de.featjar.base.data.type.IntegerType;
 import de.featjar.base.data.type.LongType;
 import de.featjar.base.data.type.StringType;
 import de.featjar.base.data.type.Type;
-import java.util.ArrayList;
+import de.featjar.base.io.format.ParseException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Helpers for parsing and writing attributes and attribute values.
@@ -110,20 +111,25 @@ public class AttributeIO {
     }
 
     @SuppressWarnings("unchecked")
-    public static List<Problem> parseAndSetAttributeValue(
-            IAttributable attributable, Name name, String typeString, String valueString) {
-        List<Problem> problems = new ArrayList<>();
+    public static void parseAndSetAttributeValue(
+            IAttributable attributable, Name name, String typeString, String valueString) throws ParseException {
         Result<Attribute<?>> attribute = AttributeIO.parseAttribute(name, typeString);
-        Result<?> value = parseAttributeValue(typeString, valueString);
         if (attribute.isEmpty()) {
-            problems.add(new Problem("invalid type for attribute " + name, Problem.Severity.WARNING));
-        } else if (value.isEmpty()) {
-            problems.add(new Problem("invalid value for attribute " + name, Problem.Severity.WARNING));
-        } else if (attributable.hasAttributeValue(attribute.get())) {
-            problems.add(new Problem("already has value for attribute " + name, Problem.Severity.WARNING));
-        } else {
-            attributable.mutate().setAttributeValue((Attribute<Object>) attribute.get(), value.get());
+            throw parseProblem("invalid type", name, attribute.getProblems());
         }
-        return problems;
+        Result<?> value = parseAttributeValue(typeString, valueString);
+        if (value.isEmpty()) {
+            throw parseProblem("invalid value", name, value.getProblems());
+        }
+        if (attributable.hasAttributeValue(attribute.get())) {
+            throw parseProblem("value already set", name, value.getProblems());
+        }
+        attributable.mutate().setAttributeValue((Attribute<Object>) attribute.get(), value.get());
+    }
+
+    private static ParseException parseProblem(String message, Name name, List<Problem> problems) {
+        Optional<? extends Problem> firstError = Problem.getFirstError(problems);
+        return new ParseException("Setting value for " + name.getFullName() + " failed. " + message
+                + (firstError.isEmpty() ? "" : ": " + firstError.get().getMessage()));
     }
 }

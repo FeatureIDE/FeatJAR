@@ -24,6 +24,7 @@ import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ABSTRACT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ALT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.AND;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ATMOST1;
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ATTRIBUTE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.CONJ;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DESCRIPTION;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DISJ;
@@ -110,6 +111,7 @@ public abstract class AXMLFeatureModelParser<T, F, C> extends AXMLParser<T> {
         for (final Element e : elements) {
             final String nodeName = e.getNodeName();
             switch (nodeName) {
+                case ATTRIBUTE:
                 case DESCRIPTION:
                 case PROPERTY:
                     if (parentFeature != null) {
@@ -211,6 +213,7 @@ public abstract class AXMLFeatureModelParser<T, F, C> extends AXMLParser<T> {
         for (final Element e : getElements(nodeList)) {
             final String nodeName = e.getNodeName();
             switch (nodeName) {
+                case ATTRIBUTE:
                 case DESCRIPTION:
                 case PROPERTY:
                 case TAGS:
@@ -265,6 +268,7 @@ public abstract class AXMLFeatureModelParser<T, F, C> extends AXMLParser<T> {
         for (final Element e : getElements(nodeList)) {
             final String nodeName = e.getNodeName();
             switch (nodeName) {
+                case ATTRIBUTE:
                 case DESCRIPTION:
                 case PROPERTY:
                 case TAGS:

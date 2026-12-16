@@ -40,6 +40,19 @@ import java.util.stream.IntStream;
 public class FeatureTree extends ARootedTree<IFeatureTree> implements IMutableFeatureTree {
 
     public static final class Group {
+
+        public static boolean isOr(Range groupCardinality) {
+            return groupCardinality.is(1, Range.OPEN);
+        }
+
+        public static boolean isAnd(Range groupCardinality) {
+            return groupCardinality.is(0, Range.OPEN);
+        }
+
+        public static boolean isAlternative(Range groupCardinality) {
+            return groupCardinality.is(1, 1);
+        }
+
         private Range groupCardinality;
 
         private Group(int lowerBound, int upperBound) {
@@ -58,6 +71,10 @@ public class FeatureTree extends ARootedTree<IFeatureTree> implements IMutableFe
             groupCardinality.setBounds(lowerBound, upperBound);
         }
 
+        public Range getCardinality() {
+            return groupCardinality;
+        }
+
         public int getLowerBound() {
             return groupCardinality.getLowerBound();
         }
@@ -71,15 +88,15 @@ public class FeatureTree extends ARootedTree<IFeatureTree> implements IMutableFe
         }
 
         public boolean isAlternative() {
-            return groupCardinality.is(1, 1);
+            return isAlternative(groupCardinality);
         }
 
         public boolean isOr() {
-            return groupCardinality.is(1, Range.OPEN);
+            return isOr(groupCardinality);
         }
 
         public boolean isAnd() {
-            return groupCardinality.is(0, Range.OPEN);
+            return isAnd(groupCardinality);
         }
 
         public boolean allowsZero() {

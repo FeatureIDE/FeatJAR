@@ -36,8 +36,8 @@ import java.util.LinkedHashSet;
  */
 public class FeatureModelAttributes {
 
-    public static final String ATTRIBUTE_NAMESPACE = FeatureModelAttributes.class.getCanonicalName() + ".attributes";
-    public static final String FM_PROPERTY_NAMESPACE = FeatureModelAttributes.class.getCanonicalName() + ".properties";
+    public static final String ATTRIBUTE_NAMESPACE = "de.featjar.fm.attributes";
+    public static final String FM_PROPERTY_NAMESPACE = "de.featjar.fm.properties";
 
     public static final Attribute<String> NAME = Attributes.get(FM_PROPERTY_NAMESPACE, "name", String.class)
             .setDefaultValueFunction(identifiable ->
@@ -53,17 +53,21 @@ public class FeatureModelAttributes {
     public static final Attribute<String> DESCRIPTION =
             Attributes.get(FM_PROPERTY_NAMESPACE, "description", String.class);
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    public static final Attribute<LinkedHashSet<String>> TAGS = Attributes.getRaw(
-                    FM_PROPERTY_NAMESPACE, "tags", LinkedHashSet.class)
-            .setDefaultValueFunction(attributable -> Sets.<String>empty())
-            .setCopyValueFunction(set -> new LinkedHashSet((Collection) set));
-
     public static final Attribute<Boolean> HIDDEN =
             Attributes.get(FM_PROPERTY_NAMESPACE, "hidden", Boolean.class).setDefaultValue(false);
 
     public static final Attribute<Boolean> ABSTRACT =
             Attributes.get(FM_PROPERTY_NAMESPACE, "abstract", Boolean.class).setDefaultValue(false);
+
+    public static final Attribute<Boolean> AUXILIARY_ROOT = Attributes.get(
+                    FM_PROPERTY_NAMESPACE, "auxiliary-root", Boolean.class)
+            .setDefaultValue(false);
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static final Attribute<LinkedHashSet<String>> TAGS = Attributes.getRaw(
+                    FM_PROPERTY_NAMESPACE, "tags", LinkedHashSet.class)
+            .setDefaultValueFunction(attributable -> Sets.<String>empty())
+            .setCopyValueFunction(set -> new LinkedHashSet((Collection) set));
 
     /**
      * Convenience method to get a feature model attribute with the appropriate name space.

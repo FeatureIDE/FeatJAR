@@ -65,7 +65,8 @@ public class FeatureTreeToUVLFeatureModelVisitor implements ITreeVisitor<IFeatur
     }
 
     public static Attribute<?> setAttribute(Feature uvlFeature, Name name, Object value) {
-        String combinedName = AUVLFormat.sanitizeAttributeName(name);
+        String combinedName =
+                AUVLFormat.getCommonUVLAttributeName(name).orElseGet(() -> AUVLFormat.sanitizeAttributeName(name));
         return uvlFeature.getAttributes().put(combinedName, new Attribute<>(combinedName, value, uvlFeature));
     }
 
@@ -130,18 +131,14 @@ public class FeatureTreeToUVLFeatureModelVisitor implements ITreeVisitor<IFeatur
 
             node.getFeature().getAttributes().orElseThrow().entrySet().stream()
                     .filter((entry) -> !entry.getKey().equals(FeatureModelAttributes.NAME))
+                    .filter((entry) ->
+                            !entry.getKey().equals(FeatureModelAttributes.ABSTRACT) || entry.getValue() == Boolean.TRUE)
+                    .filter((entry) ->
+                            !entry.getKey().equals(FeatureModelAttributes.HIDDEN) || entry.getValue() == Boolean.TRUE)
+                    .filter((entry) -> !entry.getKey().equals(FeatureModelAttributes.AUXILIARY_ROOT)
+                            || entry.getValue() == Boolean.TRUE)
                     .forEach(entry -> {
-                        if (entry.getKey().equals(FeatureModelAttributes.ABSTRACT)) {
-                            if (entry.getValue() == Boolean.TRUE) {
-                                setAttribute(uvlFeature, "abstract", Boolean.TRUE);
-                            }
-                        } else if (entry.getKey().equals(FeatureModelAttributes.HIDDEN)) {
-                            if (entry.getValue() == Boolean.TRUE) {
-                                setAttribute(uvlFeature, "hidden", Boolean.TRUE);
-                            }
-                        } else {
-                            setAttribute(uvlFeature, entry.getKey().getName(), entry.getValue());
-                        }
+                        setAttribute(uvlFeature, entry.getKey().getName(), entry.getValue());
                     });
 
             List<FeatureTree.Group> groups = node.getChildrenGroups();

@@ -24,9 +24,9 @@ import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ABSTRACT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ALT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.AND;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ATMOST1;
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.ATTRIBUTE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.CONJ;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.CONSTRAINTS;
-import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DATA_TYPE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DESCRIPTION;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.DISJ;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.EQ;
@@ -34,25 +34,26 @@ import static de.featjar.formula.io.xml.XMLFeatureModelConstants.FEATURE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.FEATURE_MODEL;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.HIDDEN;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.IMP;
-import static de.featjar.formula.io.xml.XMLFeatureModelConstants.KEY;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.MANDATORY;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.NAME;
-import static de.featjar.formula.io.xml.XMLFeatureModelConstants.NAMESPACE_TAG;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.NOT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.OR;
-import static de.featjar.formula.io.xml.XMLFeatureModelConstants.PROPERTY;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.RULE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.STRUCT;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.TAGS;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.TRUE;
+import static de.featjar.formula.io.xml.XMLFeatureModelConstants.TYPE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.VALUE;
 import static de.featjar.formula.io.xml.XMLFeatureModelConstants.VAR;
 
 import de.featjar.base.FeatJAR;
 import de.featjar.base.data.IAttribute;
+import de.featjar.base.data.Range;
 import de.featjar.base.io.xml.AXMLWriter;
 import de.featjar.feature.model.FeatureModelAttributes;
+import de.featjar.feature.model.FeatureTree.Group;
 import de.featjar.feature.model.IConstraint;
+import de.featjar.feature.model.IFeature;
 import de.featjar.feature.model.IFeatureModel;
 import de.featjar.feature.model.IFeatureTree;
 import de.featjar.feature.model.io.AttributeIO;
@@ -102,12 +103,10 @@ public class XMLFeatureModelWriter extends AXMLWriter<IFeatureModel> {
             final Element constraints = doc.createElement(CONSTRAINTS);
             root.appendChild(constraints);
             for (final IConstraint constraint : constraintList) {
-                Element rule;
-                rule = doc.createElement(RULE);
-
+                Element rule = doc.createElement(RULE);
                 constraints.appendChild(rule);
-                addDescription(doc, constraint.getDescription().orElse(null), rule);
-                addProperties(doc, constraint.getAttributes().get(), rule);
+                constraint.getDescription().ifPresent(description -> addDescription(doc, description, rule));
+                constraint.getAttributes().ifPresent(attributes -> addAttributes(doc, attributes, rule));
                 addTags(doc, constraint.getTags(), rule);
                 createPropositionalConstraints(doc, rule, constraint.getFormula());
             }
@@ -172,7 +171,6 @@ public class XMLFeatureModelWriter extends AXMLWriter<IFeatureModel> {
         if (feat == null) {
             return;
         }
-
         final List<? extends IFeatureTree> children = feat.getChildren();
 
         final Element fnod;
@@ -180,15 +178,31 @@ public class XMLFeatureModelWriter extends AXMLWriter<IFeatureModel> {
             fnod = doc.createElement(FEATURE);
             writeFeatureProperties(doc, node, feat, fnod);
         } else {
-            if (feat.getChildrenGroups().get(0).isAnd()) {
+            List<Range> list = feat.getChildrenGroups().stream()
+                    .map(Group::getCardinality)
+                    .distinct()
+                    .toList();
+            if (list.size() > 1) {
+                FeatJAR.log()
+                        .warning(
+                                "Multiple feature groups under feature %s. This is not supported by FeatureIDE XML. Using AND group instead.",
+                                feat.getFeature().getName());
                 fnod = doc.createElement(AND);
-            } else if (feat.getChildrenGroups().get(0).isOr()) {
-                fnod = doc.createElement(OR);
-            } else if (feat.getChildrenGroups().get(0).isAlternative()) {
-                fnod = doc.createElement(ALT);
             } else {
-                FeatJAR.log().error("Unkown group %s", feat.getParentGroup());
-                return;
+                Range groupCardinality = list.get(0);
+                if (Group.isAnd(groupCardinality)) {
+                    fnod = doc.createElement(AND);
+                } else if (Group.isOr(groupCardinality)) {
+                    fnod = doc.createElement(OR);
+                } else if (Group.isAlternative(groupCardinality)) {
+                    fnod = doc.createElement(ALT);
+                } else {
+                    FeatJAR.log()
+                            .warning(
+                                    "Arbitrary cardinality group under feature %s. This is not supported by FeatureIDE XML. Using AND group instead.",
+                                    feat.getFeature().getName());
+                    fnod = doc.createElement(AND);
+                }
             }
 
             writeFeatureProperties(doc, node, feat, fnod);
@@ -199,34 +213,32 @@ public class XMLFeatureModelWriter extends AXMLWriter<IFeatureModel> {
         }
     }
 
-    protected void writeFeatureProperties(Document doc, Element node, IFeatureTree feat, final Element fnod) {
-        addDescription(doc, feat.getFeature().getDescription().orElse(null), fnod);
-        if (feat.getAttributes().isPresent()) {
-            addProperties(doc, feat.getAttributes().get(), fnod);
-        }
-        writeAttributes(node, fnod, feat);
+    protected void writeFeatureProperties(Document doc, Element node, IFeatureTree featureTree, final Element fnod) {
+        IFeature feature = featureTree.getFeature();
+        feature.getDescription().ifPresent(description -> addDescription(doc, description, fnod));
+        feature.getAttributes().ifPresent(attributes -> addAttributes(doc, attributes, fnod));
+        writeAttributes(node, fnod, featureTree);
     }
 
     protected void addDescription(Document doc, String description, Element fnod) {
-        if ((description != null) && !description.trim().isEmpty()) {
+        if (!description.trim().isEmpty()) {
             final Element descr = doc.createElement(DESCRIPTION);
             descr.setTextContent(description);
             fnod.appendChild(descr);
         }
     }
 
-    protected void addProperties(Document doc, Map<IAttribute<?>, Object> attributes, Element fnod) {
+    protected void addAttributes(Document doc, Map<IAttribute<?>, Object> attributes, Element fnod) {
         for (final Entry<IAttribute<?>, Object> property : attributes.entrySet()) {
             IAttribute<?> attribute = property.getKey();
             if (FeatureModelAttributes.ATTRIBUTE_NAMESPACE.equals(attribute.getNamespace())) {
                 final Element propNode;
-                propNode = doc.createElement(PROPERTY);
-                propNode.setAttribute(NAMESPACE_TAG, attribute.getNamespace());
+                propNode = doc.createElement(ATTRIBUTE);
                 propNode.setAttribute(
-                        DATA_TYPE,
+                        TYPE,
                         AttributeIO.getTypeString(attribute.getType())
                                 .orElseThrow(p -> new IllegalArgumentException()));
-                propNode.setAttribute(KEY, attribute.getSimpleName());
+                propNode.setAttribute(NAME, attribute.getSimpleName());
                 propNode.setAttribute(VALUE, attribute.serialize(property.getValue()));
                 fnod.appendChild(propNode);
             }

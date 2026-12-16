@@ -20,12 +20,11 @@
  */
 package de.featjar.feature.model.io.uvl;
 
-import de.featjar.base.data.Attribute;
-import de.featjar.base.data.Attributes;
 import de.featjar.base.data.Problem;
 import de.featjar.base.data.Result;
 import de.featjar.base.io.input.AInputMapper;
 import de.featjar.base.tree.Trees;
+import de.featjar.feature.model.FeatureModelAttributes;
 import de.featjar.feature.model.io.uvl.visitor.FeatureTreeToUVLFeatureModelVisitor;
 import de.featjar.feature.model.io.uvl.visitor.FormulaToUVLConstraintVisitor;
 import de.featjar.feature.model.transformer.ComputeFormula;
@@ -49,11 +48,6 @@ public class UVLFormulaFormat extends AUVLFormat<IFormula> implements IFormulaFo
      * Name of the artificial root element.
      */
     public static final String PSEUDO_ROOT_NAME = "__formula__";
-
-    /**
-     * Attribute for marking an artificial root.
-     */
-    public static final Attribute<Boolean> PSEUDO_ROOT_ATTRIBUTE = Attributes.get("auxiliary", Boolean.class);
 
     public static final String ID = UVLFormulaFormat.class.getCanonicalName();
 
@@ -94,7 +88,8 @@ public class UVLFormulaFormat extends AUVLFormat<IFormula> implements IFormulaFo
         de.vill.model.FeatureModel uvlModel = new de.vill.model.FeatureModel();
         Feature uvlRootFeature = FeatureTreeToUVLFeatureModelVisitor.newFeature(uvlModel, PSEUDO_ROOT_NAME);
         uvlModel.setRootFeature(uvlRootFeature);
-        FeatureTreeToUVLFeatureModelVisitor.setAttribute(uvlRootFeature, PSEUDO_ROOT_ATTRIBUTE.getName(), Boolean.TRUE);
+        FeatureTreeToUVLFeatureModelVisitor.setAttribute(
+                uvlRootFeature, FeatureModelAttributes.AUXILIARY_ROOT.getName(), Boolean.TRUE);
 
         Group uvlRootGroup = new Group(Group.GroupType.OPTIONAL);
         uvlRootFeature.addChildren(uvlRootGroup);

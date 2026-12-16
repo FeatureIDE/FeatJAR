@@ -21,11 +21,11 @@
 package de.featjar.feature.model.io.uvl;
 
 import de.featjar.base.data.Attributes;
-import de.featjar.base.data.Name;
 import de.featjar.base.data.Range;
 import de.featjar.base.data.Result;
 import de.featjar.base.io.format.ParseException;
 import de.featjar.feature.model.FeatureModel;
+import de.featjar.feature.model.FeatureModelAttributes;
 import de.featjar.feature.model.IFeature;
 import de.featjar.feature.model.IFeatureModel;
 import de.featjar.feature.model.IFeatureTree;
@@ -81,12 +81,12 @@ import de.vill.model.expression.ParenthesisExpression;
 import de.vill.model.expression.StringExpression;
 import de.vill.model.expression.SubExpression;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * Provides helper functions for uvl parsing and serialization.
@@ -119,7 +119,7 @@ public class UVLFeatureModelToFeatureTree {
     private static void convertFeatureTree(IFeatureModel featureModel, Feature rootUVLFeature)
             throws UVLConversionException {
         IFeature root = createFeature(featureModel, rootUVLFeature);
-        if (root.getAttributeValue(UVLFormulaFormat.PSEUDO_ROOT_ATTRIBUTE).valueEquals(Boolean.TRUE)) {
+        if (root.getAttributeValue(FeatureModelAttributes.AUXILIARY_ROOT).valueEquals(Boolean.TRUE)) {
             featureModel.mutate().removeFeature(root);
             for (Group group : rootUVLFeature.getChildren()) {
                 for (Feature childFeature : group.getFeatures()) {
@@ -148,19 +148,37 @@ public class UVLFeatureModelToFeatureTree {
             Feature feature = featureStack.pop();
             IFeatureTree tree = featureTreeStack.pop();
 
-            for (Group group : feature.getChildren()) {
-                int groupID = tree.getChildrenGroups().size();
-                tree.mutate().addCardinalityGroup(convertGroupCardinality(group));
-
-                for (Feature childFeature : group.getFeatures()) {
-                    IFeatureTree childTree = tree.mutate().addFeatureBelow(createFeature(featureModel, childFeature));
-                    childTree.mutate().setParentGroupID(groupID);
-                    childTree.mutate().setFeatureCardinality(convertFeatureCardinality(childFeature));
-
-                    featureStack.push(childFeature);
-                    featureTreeStack.push(childTree);
-                }
+            List<Group> children = feature.getChildren();
+            Iterator<Group> iterator = children.iterator();
+            if (iterator.hasNext()) {
+                Group group = iterator.next();
+                tree.mutate().toCardinalityGroup(convertGroupCardinality(group));
+                addGroupChildren(featureModel, featureStack, featureTreeStack, tree, group);
             }
+            while (iterator.hasNext()) {
+                Group group = iterator.next();
+                tree.mutate().addCardinalityGroup(convertGroupCardinality(group));
+                addGroupChildren(featureModel, featureStack, featureTreeStack, tree, group);
+            }
+        }
+    }
+
+    private static void addGroupChildren(
+            IFeatureModel featureModel,
+            LinkedList<Feature> featureStack,
+            LinkedList<IFeatureTree> featureTreeStack,
+            IFeatureTree tree,
+            Group group)
+            throws UVLConversionException {
+        int groupID = tree.getChildrenGroups().size() - 1;
+
+        for (Feature childFeature : group.getFeatures()) {
+            IFeatureTree childTree = tree.mutate().addFeatureBelow(createFeature(featureModel, childFeature));
+            childTree.mutate().setParentGroupID(groupID);
+            childTree.mutate().setFeatureCardinality(convertFeatureCardinality(childFeature));
+
+            featureStack.push(childFeature);
+            featureTreeStack.push(childTree);
         }
     }
 
@@ -174,13 +192,16 @@ public class UVLFeatureModelToFeatureTree {
     private static IFeature createFeature(IFeatureModel featureModel, Feature uvlFeature)
             throws UVLConversionException {
         IFeature feature = featureModel.mutate().addFeature(getName(uvlFeature));
-        feature.mutate().setAbstract(getAttributeValue(uvlFeature, "abstract", Boolean.FALSE));
         Map<String, Attribute<?>> attributes = uvlFeature.getAttributes();
         for (Entry<String, Attribute<?>> entry : attributes.entrySet()) {
-            Name uvlAttributeName =
-                    AUVLFormat.desanitizeAttributeName(entry.getValue().getName());
-            Object uvlAttributeValue = Objects.requireNonNull(entry.getValue().getValue());
-            setAttribute(feature, Attributes.get(uvlAttributeName, uvlAttributeValue.getClass()), uvlAttributeValue);
+            Object value = Objects.requireNonNull(entry.getValue().getValue());
+            String name = entry.getValue().getName();
+            setAttribute(
+                    feature,
+                    AUVLFormat.detectCommonUVLAttribute(name)
+                            .orElseGet(
+                                    () -> Attributes.get(AUVLFormat.desanitizeAttributeName(name), value.getClass())),
+                    value);
         }
         feature.mutate().setType(getFeatureType(uvlFeature));
         return feature;
@@ -374,20 +395,5 @@ public class UVLFeatureModelToFeatureTree {
     private static String getName(Feature feature) {
         String nameSpace = feature.getNameSpace();
         return (nameSpace != null && !nameSpace.isBlank() ? nameSpace + "::" : "") + feature.getFeatureName();
-    }
-
-    /**
-     * Retrieves attribute value of a UVL feature.
-     * @param feature UVL feature to retrieve the attribute value.
-     * @param key Key name of the attribute.
-     * @param defaultValue Default value if the attribute does not exist.
-     * @return The attribute of the feature.
-     * @param <T> the type of the attribute
-     */
-    @SuppressWarnings("unchecked")
-    private static <T> T getAttributeValue(Feature feature, String key, T defaultValue) {
-        return Optional.ofNullable(feature.getAttributes().get(key))
-                .map(a -> (T) a.getValue())
-                .orElse(defaultValue);
     }
 }

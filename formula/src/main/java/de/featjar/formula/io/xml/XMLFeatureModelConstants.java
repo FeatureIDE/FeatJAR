@@ -51,11 +51,12 @@ public class XMLFeatureModelConstants {
     public static final String DESCRIPTION = "description";
     public static final String PROPERTIES = "properties";
     public static final String PROPERTY = "property";
+    public static final String ATTRIBUTE = "attribute";
     public static final String TAGS = "tags";
     public static final String COMMENTS = "comments";
     public static final String COMMENT = "c";
     public static final String KEY = "key";
     public static final String VALUE = "value";
-    public static final String DATA_TYPE = "data-type";
+    public static final String TYPE = "type";
     public static final String NAMESPACE_TAG = "namespace";
 }
