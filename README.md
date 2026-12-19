@@ -66,6 +66,9 @@ Besides building and testing all modules, Gradle supports many commands to contr
     # assemble all modules as JARs, skipping all tests
     ./gradlew assemble
     
+    # leave out the web GUI (modules gui, gui-server, gui-client-web) (works with all tasks)
+    ./gradlew assemble -Pfeatjar.gui=false
+    
     # run all tests for all modules, skipping JAR assembly
     ./gradlew check
     
