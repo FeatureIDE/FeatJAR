@@ -2,10 +2,15 @@ pluginManagement {
     includeBuild 'gradle-plugins'
 }
 
+// -Pfeatjar.gui=false leaves out the web GUI (gui, gui-server, gui-client-web)
+def withGui = providers.gradleProperty('featjar.gui').getOrElse('true').toBoolean()
+def guiModules = ['gui', 'gui-server', 'gui-client-web']
+
 // add all buildable subdirectories as included builds
 rootDir.eachDir { dir ->
     if (dir.name.equals('all')
-     || dir.name.equals('feature-model-extra')) {
+     || dir.name.equals('feature-model-extra')
+     || (!withGui && dir.name in guiModules)) {
 		return
 	}
 	var buildFile = dir.toPath().resolve('build.gradle').toFile()

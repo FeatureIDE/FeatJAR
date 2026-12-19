@@ -1,5 +1,9 @@
+// -Pfeatjar.gui=false leaves out the web GUI (gui, gui-server, gui-client-web)
+def withGui = providers.gradleProperty('featjar.gui').getOrElse('true').toBoolean()
+def guiModules = ['gui', 'gui-server', 'gui-client-web']
+
 rootDir.parentFile.eachDir { dir ->
-	if (dir.name.equals('all') || dir.name.startsWith('evaluation')) {
+	if (dir.name.equals('all') || dir.name.startsWith('evaluation') || (!withGui && dir.name in guiModules)) {
 		return
 	}
 	var buildFile = dir.toPath().resolve('build.gradle').toFile()
