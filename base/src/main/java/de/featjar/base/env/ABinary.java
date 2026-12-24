@@ -179,7 +179,8 @@ public abstract class ABinary implements IExtension {
                         outputDir.resolve(resourceFile.getFileName().toString());
                 // Replace if resourceFile file is newer
                 if (Comparator.comparing(this::lastModified).compare(resourceFile, outputFile) > 0) {
-                    FeatJAR.log().debug("Copying %s to %s", resourceFile.toString(), outputFile.toString());
+                    FeatJAR.log()
+                            .debug("Copying resource file %s to %s", resourceFile.toString(), outputFile.toString());
                     try {
                         Files.deleteIfExists(outputFile);
                         Files.createDirectories(outputDir);
@@ -187,11 +188,11 @@ public abstract class ABinary implements IExtension {
                     } catch (IOException e) {
                         FeatJAR.log().error(e);
                     }
-                    if (executablePath.isPresent()) {
-                        if (Objects.equals(outputFile, executablePath.get())) {
-                            outputFile.toFile().setExecutable(true);
-                        }
+                    if (executablePath.isPresent() && Objects.equals(outputFile, executablePath.get())) {
+                        outputFile.toFile().setExecutable(true);
                     }
+                } else {
+                    FeatJAR.log().debug("Skipping copying of resource file %s", resourceFile.toString());
                 }
             });
         } catch (Exception e) {
